@@ -140,7 +140,8 @@ travel-planner-prototypes/
 │   ├─ 08-web-v2.1.html
 │   └─ 08b-web-v2.1-transport.html
 ├─ png/                      11 张 2× 导出图（3200 × 2240，与 screens 同名；点大图时「下载 PNG」）
-├─ web/                      网页用轻量预览（1200px WebP，共约 1MB；手机扫码秒开）
+├─ web/                      网页用轻量预览（1200px WebP，约 0.9MB；手机扫码打开）
+│   ├─ hero/                 首屏三张叠图（800px WebP，共约 110KB）
 │   └─ full/                 大图查看用 1600px WebP（点击放大时加载，替代 1.5MB PNG）
 ├─ tools/make_qr.py          二维码 / 扫码卡片 / 简历文案生成脚本
 └─ qr/                       已生成的简历二维码（本地保存，不随仓库公开）
@@ -189,7 +190,7 @@ python render.py --only 00       # 只渲染总览
 python render.py --only web-v2.1 # 只渲染网页 v2.1 的两张
 ```
 
-修改 `screens/*.html` 或 `assets/` 后重新运行即可；`render.py` 会先重导 `png/`（2×），再自动重建 `web/`（1200px 预览）和 `web/full/`（1600px 大图）。图册 `index.html` 直接引用 `web/` 与 `web/full/`，点「下载 PNG」时用 `png/` 原图，无需重新构建。
+修改 `screens/*.html` 或 `assets/` 后重新运行即可；`render.py` 会先重导 `png/`（2×），再自动重建 `web/`（1200px 预览）、`web/hero/`（800px 首屏图）和 `web/full/`（1600px 大图）。图册 `index.html` 直接引用 `web/` 与 `web/full/`，点「下载 PNG」时用 `png/` 原图，无需重新构建。
 
 ---
 

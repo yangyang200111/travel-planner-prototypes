@@ -49,11 +49,14 @@ def build_web(files):
         im = Image.open(src).convert("RGB")
         full = im.resize((1600, 1120), Image.LANCZOS)
         full.save(os.path.join(full_dir, base + ".webp"), "WEBP", quality=86, method=6)
-        if base.startswith("00-"):
-            full.save(os.path.join(web, base + ".webp"), "WEBP", quality=84, method=6)
-        else:
-            im.resize((1200, 840), Image.LANCZOS).save(os.path.join(web, base + ".webp"), "WEBP", quality=80, method=6)
-    print("WebP previews updated in web/ (1200px) and web/full/ (1600px)")
+        im.resize((1200, 840), Image.LANCZOS).save(os.path.join(web, base + ".webp"), "WEBP", quality=80, method=6)
+    hero_dir = os.path.join(web, "hero")
+    os.makedirs(hero_dir, exist_ok=True)
+    for base in ("08-web-v2.1", "07-prd-v0.7-web-v2", "05-prd-v0.5-web-v1"):
+        src = os.path.join(PNG, base + ".png")
+        if os.path.exists(src):
+            Image.open(src).convert("RGB").resize((800, 560), Image.LANCZOS).save(os.path.join(hero_dir, base + ".webp"), "WEBP", quality=78, method=6)
+    print("WebP previews updated in web/ (1200px), web/hero/ (800px) and web/full/ (1600px)")
 
 
 def main():
