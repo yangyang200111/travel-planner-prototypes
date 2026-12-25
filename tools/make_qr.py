@@ -142,6 +142,29 @@ def wrap_text(text, fnt, max_w, draw):
     return lines
 
 
+def wrap_url(url, fnt, max_w, draw):
+    if draw.textlength(url, font=fnt) <= max_w:
+        return [url]
+    tokens, cur = [], ""
+    for ch in url:
+        cur += ch
+        if ch in "/-?_&=":
+            tokens.append(cur)
+            cur = ""
+    if cur:
+        tokens.append(cur)
+    lines, line = [], ""
+    for t in tokens:
+        if draw.textlength(line + t, font=fnt) <= max_w or not line:
+            line += t
+        else:
+            lines.append(line)
+            line = t
+    if line:
+        lines.append(line)
+    return lines
+
+
 def make_card(url, matrix, out_path, ecc_level, modules):
     W, H, SS = 1600, 1000, 2
     Wp, Hp = W * SS, H * SS
@@ -196,7 +219,7 @@ def make_card(url, matrix, out_path, ecc_level, modules):
     cw = d.textlength(cap, font=f_cap)
     d.text((tile_cx - cw / 2, 786 * SS), cap, font=f_cap, fill=TEAL_700)
     f_small = font(19 * SS, 600)
-    sub = "高保真原型图册 · 建议打印 ≥ 2.5 cm"
+    sub = "建议打印 3 cm 见方（最小 2.5 cm）"
     sw = d.textlength(sub, font=f_small)
     d.text((tile_cx - sw / 2, 832 * SS), sub, font=f_small, fill=MUTED)
 
@@ -255,12 +278,16 @@ def make_card(url, matrix, out_path, ecc_level, modules):
     rounded(d, [X, uy1, 1512 * SS, uy2], 18 * SS, fill="#F3FAF8", outline="#CDE6E0", width=2 * SS)
     f_ul = font(19 * SS, 800)
     d.text((X + 22 * SS, uy1 + 14 * SS), "扫码或访问链接", font=f_ul, fill=TEAL_700)
-    f_url = font(25 * SS, 700)
     maxw = 1512 * SS - X - 44 * SS
-    lines = wrap_text(url, f_url, maxw, d)
-    if len(lines) > 2:
+    f_url, lines = None, None
+    for fs in (24, 22, 20):
+        cand = font(fs * SS, 700)
+        if d.textlength(url, font=cand) <= maxw:
+            f_url, lines = cand, [url]
+            break
+    if f_url is None:
         f_url = font(21 * SS, 700)
-        lines = wrap_text(url, f_url, maxw, d)
+        lines = wrap_url(url, f_url, maxw, d)
     yy = uy1 + 46 * SS
     for ln in lines[:3]:
         d.text((X + 22 * SS, yy), ln, font=f_url, fill=TEAL_900)
@@ -278,7 +305,7 @@ def make_snippet(url, out_path):
     txt = f"""# 简历 / 邮件文案（配二维码使用）
 
 > 二维码指向：{url}
-> 建议打印尺寸：≥ 2.5 cm × 2.5 cm（最小不低于 2.2 cm）；四周留白 ≥ 4 个码点；黑白 / 白底，不要压在照片或深色底上。
+> 建议打印尺寸：3 cm × 3 cm（最小不低于 2.5 cm）；四周留白 ≥ 4 个码点；白底深色码，不要压在照片或深色底上。
 
 ## 中文 · 两行版（推荐，放在项目经历右侧或末尾）
 
@@ -302,7 +329,7 @@ Travel Planner Copilot — AI Product Design (personal project): 7 PRD iteration
 
 ## 排版提示
 
-- 二维码放正文右侧或页眉右上角，尺寸 2.5–3 cm，白底方框，不要加圆角遮罩或中心 Logo。
+- 二维码放正文右侧或页眉右上角，尺寸 3 cm 左右（不小于 2.5 cm），白底方框，不要加圆角遮罩或中心 Logo。
 - 二维码旁边一定保留可点击 / 可复制的文字链接（ATS 简历解析只读文字，不识别图片）。
 - 导出 PDF 后，把简历按 100% 打印一页，用手机（微信扫一扫 / 相机）实测一次；也测一下手机屏幕上的二维码。
 - 面试时提前准备一份 PDF 版图册，防止现场网络不可用。

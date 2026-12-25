@@ -4,7 +4,9 @@
 
 为 9 个迭代节点制作的 **11 张高保真原型板**：1 张版本总览 + 8 张版本主版面 + 2 张关键交互细节放大。
 
-- **交互图册（先看这个）**：双击打开 `index.html`（点击图片放大，← → 切换，Esc 关闭）
+- **在线图册（手机可直接打开）**：<https://yangyang200111.github.io/travel-planner-prototypes/>（GitHub Pages，仓库 `yangyang200111/travel-planner-prototypes`）
+- **简历二维码**：`qr/qr-resume.png`（方形，直接贴简历）、`qr/qr-resume.svg`（矢量，印刷更清晰）、`qr/qr-card.png`（可转发的「扫码查看」卡片）、`qr/resume-snippet.md`（中英双语简历文案）
+- **交互图册（本地）**：双击打开 `index.html`（点击图片放大，← → 切换，Esc 关闭）
 - **直接看图**：`png/00-overview.png` 是总览；其余在 `png/` 下，全部为 2× 高清（3200 × 2240）
 - **可编辑源文件**：`screens/*.html`，每张原型板都是一个独立 HTML，浏览器直接打开即可
 
@@ -116,9 +118,9 @@
 
 ```
 travel-planner-prototypes/
-├─ index.html                交互图册（两条版本线说明 / 放大查看 / ← → 切换）
+├─ index.html                交互图册（两条版本线说明 / 放大查看 / ← → 切换；手机已适配）
 ├─ README.md                 本说明
-├─ render.py                 Edge / Chrome 无头截图脚本（Python 标准库）
+├─ render.py                 Edge / Chrome 无头截图脚本（自动重建 web/ 预览）
 ├─ assets/
 │   ├─ proto.css             设计令牌 + 画板 + 共用组件（含文档 / 产品徽章）
 │   ├─ v1.css                网页 v1 组件（浏览器 + 单页聊天）
@@ -137,8 +139,39 @@ travel-planner-prototypes/
 │   ├─ 07b-web-v2-details.html
 │   ├─ 08-web-v2.1.html
 │   └─ 08b-web-v2.1-transport.html
-└─ png/                      11 张 2× 导出图（3200 × 2240，与 screens 同名）
+├─ png/                      11 张 2× 导出图（3200 × 2240，与 screens 同名；点大图时「下载 PNG」）
+├─ web/                      网页用轻量预览（1200px WebP，共约 1MB；手机扫码秒开）
+│   └─ full/                 大图查看用 1600px WebP（点击放大时加载，替代 1.5MB PNG）
+├─ tools/make_qr.py          二维码 / 扫码卡片 / 简历文案生成脚本
+└─ qr/                       已生成的简历二维码（本地保存，不随仓库公开）
+    ├─ qr-resume.png         方形二维码 1219 × 1219（ECC H，45×45 码点）
+    ├─ qr-resume.svg         矢量二维码（印刷用）
+    ├─ qr-card.png           扫码卡片 1600 × 1000
+    ├─ resume-snippet.md     中英双语简历文案
+    └─ qr-meta.json          链接 / 码点 / 解码校验信息
 ```
+
+### 在线部署（GitHub Pages）
+
+- 仓库：<https://github.com/yangyang200111/travel-planner-prototypes>（公开）
+- 线上地址：<https://yangyang200111.github.io/travel-planner-prototypes/>
+- 更新方式：在本目录 `git add -A && git commit -m "..." && git push`，Pages 约 1 分钟后自动重建。
+- 说明：`qr/` 与 `_qrtest/`、`_qrverify/` 已在 `.gitignore` 中忽略，不会推到公开仓库。
+
+### 重新生成二维码
+
+```sh
+python tools/make_qr.py "https://yangyang200111.github.io/travel-planner-prototypes/"
+# 可选参数：--out qr   --ecc H
+```
+
+脚本会生成方形二维码 PNG、矢量 SVG、1600×1000 扫码卡片、中英简历文案和 `qr-meta.json`。当前二维码已用 jsQR 实际解码校验：`qr-resume.png` 与 `qr-card.png` 都能正确还原线上地址。
+
+### 简历投放建议
+
+- 二维码放在项目经历右侧或页眉右上角，**3 cm 左右见方（不小于 2.5 cm）**，白底、四周留白 ≥ 4 个码点，不加圆角遮罩和中心 Logo。
+- 二维码旁一定保留可点击 / 可复制的文字链接（ATS 只读文字，不识别图片）。
+- 导出 PDF 后按 100% 打印一页，用微信扫一扫和手机相机各测一次；面试前准备一份离线 PDF 图册，防止现场网络不佳。
 
 ---
 
@@ -156,7 +189,7 @@ python render.py --only 00       # 只渲染总览
 python render.py --only web-v2.1 # 只渲染网页 v2.1 的两张
 ```
 
-修改 `screens/*.html` 或 `assets/` 后重新运行即可；图册 `index.html` 直接引用 `png/`，无需重新构建。
+修改 `screens/*.html` 或 `assets/` 后重新运行即可；`render.py` 会先重导 `png/`（2×），再自动重建 `web/`（1200px 预览）和 `web/full/`（1600px 大图）。图册 `index.html` 直接引用 `web/` 与 `web/full/`，点「下载 PNG」时用 `png/` 原图，无需重新构建。
 
 ---
 

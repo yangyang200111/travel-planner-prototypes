@@ -30,6 +30,32 @@ def find_browser():
     sys.exit("未找到 Edge / Chrome，请手动用浏览器打开 screens/*.html 截图。")
 
 
+
+def build_web(files):
+    """Rebuild lightweight WebP previews used by index.html (needs Pillow)."""
+    try:
+        from PIL import Image
+    except Exception as e:
+        print("skip WebP previews (Pillow not available):", e)
+        return
+    web = os.path.join(ROOT, "web")
+    full_dir = os.path.join(web, "full")
+    os.makedirs(full_dir, exist_ok=True)
+    for name in files:
+        base = name[:-5]
+        src = os.path.join(PNG, base + ".png")
+        if not os.path.exists(src):
+            continue
+        im = Image.open(src).convert("RGB")
+        full = im.resize((1600, 1120), Image.LANCZOS)
+        full.save(os.path.join(full_dir, base + ".webp"), "WEBP", quality=86, method=6)
+        if base.startswith("00-"):
+            full.save(os.path.join(web, base + ".webp"), "WEBP", quality=84, method=6)
+        else:
+            im.resize((1200, 840), Image.LANCZOS).save(os.path.join(web, base + ".webp"), "WEBP", quality=80, method=6)
+    print("WebP previews updated in web/ (1200px) and web/full/ (1600px)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scale", type=int, default=2)
@@ -68,6 +94,7 @@ def main():
             proc = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
             ok = proc.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
             print(f"[{i}/{len(files)}] {'OK ' if ok else 'FAIL'} {name} -> {os.path.basename(out)} ({time.time()-t0:.1f}s)")
+        build_web(files)
 
 
 if __name__ == "__main__":
