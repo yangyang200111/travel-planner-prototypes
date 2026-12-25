@@ -1,0 +1,9 @@
+# local-only / generated
+_qrtest/
+_qrverify/
+qr/
+node_modules/
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db

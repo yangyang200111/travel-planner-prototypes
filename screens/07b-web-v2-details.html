@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>网页 v2 · 细节 A：对话侧三个关键交互 — 旅游规划小助手原型</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<style>
+  .detail-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .dpanel{display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.86);border:1px solid rgba(15,98,91,.12);border-radius:18px;padding:14px 15px 13px;box-shadow:0 18px 40px -28px rgba(8,58,52,.45)}
+  .dp-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex:none}
+  .dp-no{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:16px;color:#fff;background:linear-gradient(135deg,#0C4D47,#12A094);box-shadow:0 8px 14px -8px rgba(15,123,114,.65);flex:none}
+  .dp-head h3{margin:0;font-size:15.5px;font-weight:900;color:var(--teal-950);line-height:1.35}
+  .dp-head h3 span{display:block;font-size:11.8px;font-weight:600;color:var(--ink3);margin-top:1px}
+  .dp-head .tag{margin-left:auto;flex:none}
+
+  .mockwin{flex:none;background:linear-gradient(180deg,#F8FBFA,#F1F7F5);border:1px solid var(--line);border-radius:14px;padding:11px 11px 12px;display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+  .mockwin .bubble{padding:9px 11px;font-size:12.2px;line-height:1.5;border-radius:12px}
+  .mockwin .msg{gap:7px}
+  .mockwin .avatar{width:25px;height:25px;border-radius:8px}
+  .mockwin .avatar .ic{width:13px;height:13px}
+  .mockwin .time-tag{font-size:10.2px;padding:1px 8px}
+
+  /* panel 1 candidates */
+  .cand-h{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+  .cand-h .ct{font-size:12.4px;font-weight:900;color:var(--teal-950)}
+  .cand-h .tag{margin-left:auto;font-size:9.6px;padding:1px 6px}
+  .candrow{display:flex;align-items:center;gap:7px;border:1px solid #D9E8E4;border-radius:11px;background:#fff;padding:7px 8px;position:relative}
+  .candrow+.candrow{margin-top:6px}
+  .candrow .cno{flex:none;width:46px;line-height:1.15}
+  .candrow .cno b{display:block;font-family:var(--num);font-size:14.5px;font-weight:700;color:var(--teal-950)}
+  .candrow .cno i{font-style:normal;font-size:9.2px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--amber-50);color:var(--amber-700);border:1px solid #F3DAB0;white-space:nowrap}
+  .candrow .cno i.blue{background:var(--teal-50);color:var(--teal-700);border-color:#C9E6E0}
+  .candrow .cinfo{flex:1;min-width:0;line-height:1.38}
+  .candrow .cinfo .l1{font-size:11.6px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .candrow .cinfo .l2{font-size:10.2px;color:var(--ink3);font-weight:600;white-space:nowrap}
+  .candrow .cprice{flex:none;font-family:var(--num);font-size:13px;font-weight:700;color:var(--teal-900);white-space:nowrap;text-align:right;line-height:1.2}
+  .candrow .cprice small{display:block;font-family:var(--font);font-size:9.2px;color:var(--muted);font-weight:600}
+  .candrow .cbtn{flex:none;font-size:10.2px;font-weight:800;border-radius:8px;padding:5px 8px;white-space:nowrap;background:linear-gradient(135deg,#0F7B72,#0E8E9C);color:#fff}
+  .candrow .cbtn.ghost{background:#F4FAF8;color:var(--teal-700);border:1px solid #C6E4DD}
+  .candrow.picked{border-color:#0F8077;background:linear-gradient(120deg,#EFFAF7,#E3F6F2);box-shadow:0 0 0 2px rgba(15,123,114,.12)}
+  .candrow.picked .cbtn{background:#0F8077}
+  .candrow .selmark{position:absolute;right:-5px;top:-6px;width:18px;height:18px;border-radius:50%;background:#0F8077;border:2px solid #fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 8px -3px rgba(8,58,52,.45)}
+  .candrow .selmark .ic{width:9px;height:9px}
+  .cand-foot{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:10.4px;font-weight:700;color:var(--teal-700);background:var(--teal-50);border:1px dashed #BFE2DB;border-radius:8px;padding:4px 7px}
+  .cand-foot .ic{width:11px;height:11px}
+  .chooserow{display:flex;justify-content:flex-end}
+  .chooserow .bubble{background:linear-gradient(135deg,#0F7B72,#0E7490);color:#fff;border:none;border-radius:12px;border-bottom-right-radius:4px;font-size:12px;font-weight:600;padding:8px 11px}
+
+  /* panel 2 SSE + skeleton */
+  .statusbox{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #CFE4E0;border-radius:11px;padding:8px 9px}
+  .srow{display:flex;align-items:center;gap:7px;font-size:11.4px;font-weight:700;color:var(--ink3);line-height:1.35}
+  .srow .si{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .srow .si .ic{width:11px;height:11px}
+  .srow.done{color:var(--teal-800)}
+  .srow.done .si{background:var(--teal-600);color:#fff}
+  .srow.active{color:var(--teal-900)}
+  .srow.active .si{background:#fff;border:2px solid #C9E6DF;position:relative}
+  .srow.active .si::after{content:"";position:absolute;inset:2px;border-radius:50%;border:2px solid transparent;border-top-color:#0F7B72;border-right-color:#3BBFAB}
+  .srow.wait{color:#93A8A4}
+  .srow.wait .si{background:#EEF4F2;border:1px solid #DCE8E5}
+  .srow .st{margin-left:auto;font-size:9.4px;font-weight:600;font-family:var(--num);color:var(--muted);white-space:nowrap}
+  .srow.active .st{color:var(--amber-700)}
+  .skcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px 10px;position:relative}
+  .skcard .skh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .skcard .skb{width:34px;height:17px;border-radius:6px;background:#E9F1EF}
+  .skcard .skl{height:10px;border-radius:5px;background:linear-gradient(90deg,#E7F0EE 0%,#F7FBFA 45%,#E7F0EE 90%)}
+  .skmeals{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0}
+  .skm{height:26px;border-radius:7px;background:#F0F6F4;border:1px solid #E3EEEB}
+  .skline{height:9px;border-radius:5px;background:linear-gradient(90deg,#E7F0EE 0%,#F7FBFA 45%,#E7F0EE 90%);margin-top:6px}
+  .sktag{position:absolute;right:8px;top:8px;font-size:9.4px;font-weight:800;color:var(--amber-700);background:var(--amber-50);border:1px solid #F3DAB0;border-radius:999px;padding:1px 6px}
+
+  /* panel 3 stepper rollback */
+  .stepzoom{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 9px 9px;position:relative}
+  .sz-row{display:flex;align-items:center;gap:3px;flex-wrap:nowrap}
+  .sz{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;position:relative}
+  .sz .sn{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--num);font-size:12px;font-weight:700;background:#EEF4F2;color:#7C908C;border:1.5px solid #D9E6E2}
+  .sz .sn .ic{width:13px;height:13px}
+  .sz .sl{font-size:10.4px;font-weight:700;color:var(--ink3);white-space:nowrap}
+  .sz.done .sn{background:var(--teal-600);border-color:var(--teal-600);color:#fff}
+  .sz.done .sl{color:var(--teal-800)}
+  .sz.now .sn{background:linear-gradient(135deg,#EA580C,#F59E0B);border-color:transparent;color:#fff;box-shadow:0 0 0 3px #FDE7CB}
+  .sz.now .sl{color:#9A3D06;font-weight:800}
+  .sz.target .sn{background:#fff;border:2px dashed #D97706;color:#B45309;box-shadow:0 0 0 4px rgba(245,158,11,.16)}
+  .sz.target .sl{color:#B45309;font-weight:800}
+  .sz .arrow{position:absolute;left:calc(50% + 17px);top:5px;color:#B7CBC6;font-size:11px;font-weight:800}
+  .sz-hint{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:10.2px;font-weight:700;color:var(--amber-700)}
+  .sz-hint .ic{width:11px;height:11px}
+  .cursor{position:absolute;left:46%;top:48px;width:22px;height:22px;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+  .rollback{margin-top:8px;background:#FFFBF5;border:1px solid #F1D4A4;border-radius:12px;padding:9px 10px;box-shadow:0 12px 22px -16px rgba(146,64,14,.45)}
+  .rb-t{display:flex;align-items:center;gap:6px;font-size:12.2px;font-weight:900;color:#7A4307;margin-bottom:5px}
+  .rb-t .ic{width:13px;height:13px;color:#D97706}
+  .rb-row{display:flex;gap:6px;align-items:flex-start;font-size:10.8px;line-height:1.48;color:var(--ink2);padding:2px 0}
+  .rb-row b{flex:none;font-size:9.8px;font-weight:800;border-radius:5px;padding:1px 6px;white-space:nowrap;margin-top:1px}
+  .rb-row.keep b{background:var(--teal-50);color:var(--teal-700);border:1px solid #C6E4DD}
+  .rb-row.upd b{background:var(--amber-50);color:var(--amber-700);border:1px solid #F1D4A4}
+  .rb-btns{display:flex;gap:6px;margin-top:7px}
+  .rb-btns .primary{flex:1;text-align:center;background:linear-gradient(135deg,#D97706,#F59E0B);color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:5px 0}
+  .rb-btns .ghost{flex:none;text-align:center;background:#fff;border:1px solid #E7D3B1;color:#9A6A1F;font-size:11px;font-weight:700;border-radius:8px;padding:5px 10px}
+  .after-rb{display:flex;gap:6px;align-items:flex-start;background:#F2FAF8;border:1px dashed #BFE2DB;border-radius:10px;padding:7px 8px;font-size:10.8px;line-height:1.5;color:var(--teal-800);font-weight:600}
+  .after-rb .ic{width:12px;height:12px;color:var(--teal-600);margin-top:2px;flex:none}
+  .after-rb b{font-weight:800;color:var(--teal-900)}
+
+  /* notes */
+  .dnote{margin-top:10px;flex:1;min-height:0;background:rgba(255,255,255,.74);border:1px solid rgba(15,98,91,.1);border-radius:13px;padding:10px 11px}
+  .dn-t{display:flex;align-items:center;gap:6px;font-size:11.6px;font-weight:900;letter-spacing:.04em;color:var(--teal-800);margin-bottom:5px}
+  .dn-t .ic{width:13px;height:13px;color:var(--teal-600)}
+  .dnote p{margin:0;font-size:11.5px;line-height:1.6;color:var(--ink3)}
+  .dnote p+p{margin-top:4px}
+  .dnote p b{color:var(--teal-900);font-weight:800}
+  .dnote .kbd{font-family:var(--num);font-weight:700;background:#fff;border:1px solid #CFE4DF;border-radius:5px;padding:0 5px;font-size:10.6px;color:var(--teal-800)}
+  .mini-list{display:flex;flex-direction:column;gap:4px}
+  .mini-list .mi{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.5;color:var(--ink3)}
+  .mini-list .mi .ic{width:12px;height:12px;color:var(--teal-600);margin-top:2px;flex:none}
+  .mini-list .mi b{color:var(--teal-900);font-weight:800}
+  .mini-list .mi{padding:2px 0}
+
+  /* panel 2 extras */
+  .elapsed{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10.2px;font-weight:700;color:var(--teal-700);background:#F2FAF8;border-radius:7px;padding:4px 7px}
+  .elapsed .ic{width:11px;height:11px}
+  .cmp2{display:flex;flex-direction:column;gap:5px}
+  .c2{display:flex;align-items:flex-start;gap:6px;font-size:10.6px;line-height:1.45;border-radius:9px;padding:5px 8px;font-weight:600}
+  .c2 .cl2{flex:none;font-weight:800;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  .c2 .cl2 .ic{width:11px;height:11px}
+  .c2.bad{background:#F6F8F8;border:1px solid #E1E9E7;color:var(--ink3)}
+  .c2.good{background:var(--teal-50);border:1px solid #CBE7E0;color:var(--teal-800)}
+
+  /* panel 3 extras */
+  .downstream{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 9px}
+  .ds-t{display:flex;align-items:center;gap:5px;font-size:10.8px;font-weight:800;color:var(--teal-900);margin-bottom:5px}
+  .ds-t .ic{width:12px;height:12px;color:var(--teal-600)}
+  .ds-grid{display:flex;flex-direction:column;gap:4px}
+  .ds{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;border-radius:7px;padding:4px 7px;line-height:1.35}
+  .ds .ic{width:11px;height:11px;flex:none}
+  .ds.keep{background:var(--teal-50);color:var(--teal-700);border:1px solid #CFE9E3}
+  .ds.upd{background:var(--amber-50);color:var(--amber-700);border:1px solid #F4DDB4}
+  .ds span{margin-left:auto;font-size:9.8px;font-weight:600;opacity:.8}
+  .takeaway{margin-top:auto;display:flex;gap:9px;align-items:center;background:linear-gradient(120deg,#0A3A36 0%,#0C4D47 55%,#0E625B 100%);border-radius:13px;padding:10px 12px;color:#fff;box-shadow:0 14px 24px -16px rgba(10,58,54,.6)}
+  .takeaway .tk{width:30px;height:30px;border-radius:9px;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.35);color:#FCD34D;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .takeaway .tk .ic{width:15px;height:15px}
+  .takeaway .tt1{font-size:9.8px;font-weight:700;letter-spacing:.1em;color:#FCD34D;margin-bottom:1px}
+  .takeaway .tt2{font-size:12.6px;font-weight:800;line-height:1.4}
+</style>
+</head>
+<body class="board">
+<div class="plate">
+  <header class="p-head">
+    <div class="p-title">
+      <div class="p-kicker">
+        <span class="ver-badge doc">PRD v0.7</span>
+        <span class="ver-badge prod">网页 v2 · 细节 A</span>
+        <span class="stage-pill">体验升级 · 对话侧三个关键交互</span>
+        <span class="sep"></span><span class="idx">细节 1 / 2</span>
+      </div>
+      <h1>选得更快 · 等得明白 · 改得回来</h1>
+      <p class="p-sub">网页 v2 双栏工作台里，对话侧的三处体验升级：候选卡片点选、SSE 过程反馈 + 骨架屏、步骤条点击回退</p>
+    </div>
+    <div class="quote-card">
+      <div class="q-mark">“</div>
+      <div class="q-label"><i data-ic="message"></i>触发原话</div>
+      <div class="q-text">「候选卡片和局部替换，ai 生成时展示过程反馈」「把进度条做成可以点击回退的进度条」</div>
+      <div class="q-from">→ 配套 PRD v0.7 · 实际版本：网页 v2；本页放大对话侧三交互，行程卡 + 地图见主版面</div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <div class="detail-grid">
+
+      <!-- ============ panel 1: candidate cards ============ -->
+      <section class="dpanel">
+        <div class="dp-head">
+          <span class="dp-no">01</span>
+          <h3>候选卡片<span>点「选这班」，不用打字输车次</span></h3>
+          <span class="tag amber">对话侧</span>
+        </div>
+
+        <div class="mockwin">
+          <div class="time-tag">③ 交通 · 去程（节选）</div>
+          <div class="msg">
+            <span class="avatar"><i data-ic="sparkles"></i></span>
+            <div class="bubble" style="flex:1">
+              <div class="cand-h"><span class="ct">去程 · 2027-01-01 周五</span><span class="tag teal">12306 实时 · 3 个方案</span></div>
+
+              <div class="candrow picked">
+                <span class="selmark"><i data-ic="check"></i></span>
+                <div class="cno"><b>G835</b><i>⭐ 推荐</i></div>
+                <div class="cinfo"><div class="l1">汉口 10:01 → 西安东 12:59</div><div class="l2">2h58m · 二等座余票 5 张 · 上午出发不赶路</div></div>
+                <div class="cprice">¥428<small>/人</small></div>
+                <span class="cbtn">✓ 已选</span>
+              </div>
+
+              <div class="candrow">
+                <div class="cno"><b>G857</b><i class="blue">最省</i></div>
+                <div class="cinfo"><div class="l1">汉口 13:10 → 西安北 17:05</div><div class="l2">3h55m · 二等座余票 充足 · 票价更低</div></div>
+                <div class="cprice">¥398<small>/人</small></div>
+                <span class="cbtn ghost">选这班</span>
+              </div>
+
+              <div class="candrow">
+                <div class="cno"><b>G861</b><i class="blue">晚出发</i></div>
+                <div class="cinfo"><div class="l1">汉口 18:25 → 西安北 22:10</div><div class="l2">3h45m · 二等座余票 9 张 · 当晚到不跨夜</div></div>
+                <div class="cprice">¥428<small>/人</small></div>
+                <span class="cbtn ghost">选这班</span>
+              </div>
+
+              <div class="cand-foot"><i data-ic="info"></i><span>已选去程 G835 · 还需要选择返程</span></div>
+
+              <div class="cand-h" style="margin-top:9px"><span class="ct">返程 · 2027-01-03 周日</span><span class="tag teal">12306 实时 · 3 个方案</span></div>
+
+              <div class="candrow picked" style="padding:6px 8px">
+                <span class="selmark"><i data-ic="check"></i></span>
+                <div class="cno"><b>T310</b><i>⭐ 推荐</i></div>
+                <div class="cinfo"><div class="l1">西安北 12:09 → 汉口 16:19</div><div class="l2">4h10m · 二等座余票 有 · 睡到自然醒，票价更低</div></div>
+                <div class="cprice">¥415<small>/人</small></div>
+                <span class="cbtn">✓ 已选</span>
+              </div>
+
+              <div class="candrow" style="padding:6px 8px">
+                <div class="cno"><b>G834</b><i class="blue">早回</i></div>
+                <div class="cinfo"><div class="l1">西安北 08:05 → 汉口 11:25</div><div class="l2">3h20m · 二等座余票 8 张 · 早去早回</div></div>
+                <div class="cprice">¥428<small>/人</small></div>
+                <span class="cbtn ghost">选这班</span>
+              </div>
+            </div>
+          </div>
+          <div class="chooserow">
+            <div class="bubble">返程也按推荐来，选 T310 吧～</div>
+          </div>
+        </div>
+
+        <div class="dnote">
+          <div class="dn-t"><i data-ic="check-circle"></i>设计要点</div>
+          <div class="mini-list">
+            <div class="mi"><i data-ic="check"></i><span><b>结构统一的卡片</b>：车次 / 时刻 / 价格 / 余票 / 理由一次看全，横向好比较</span></div>
+            <div class="mi"><i data-ic="check"></i><span><b>点击即选</b>：选中后绿色高亮 + 右上角 ✓ + 按钮变「已选」，不替用户拍板</span></div>
+            <div class="mi"><i data-ic="check"></i><span><b>选完有回显</b>：底部提示「已选去程 · 还差返程」，避免漏选</span></div>
+          </div>
+        </div>
+
+        <div class="takeaway">
+          <span class="tk"><i data-ic="mouse"></i></span>
+          <div><div class="tt1">选择成本</div><div class="tt2">打 6–8 个字回车次 → 点 1 下「选这班」</div></div>
+        </div>
+      </section>
+
+      <!-- ============ panel 2: SSE + skeleton ============ -->
+      <section class="dpanel">
+        <div class="dp-head">
+          <span class="dp-no">02</span>
+          <h3>过程反馈 + 骨架屏<span>15–40 秒的等待，不再像卡死</span></h3>
+          <span class="tag amber">对话侧</span>
+        </div>
+
+        <div class="mockwin">
+          <div class="time-tag">生成中 · 实时状态</div>
+          <div class="chooserow"><div class="bubble">确认，帮我排每日行程吧</div></div>
+
+          <div class="msg">
+            <span class="avatar"><i data-ic="sparkles"></i></span>
+            <div class="bubble" style="flex:1">
+              <div class="statusbox">
+                <div class="srow done"><span class="si"><i data-ic="check"></i></span><span>理解需求：2 人 · 3 天 · 美食 · 不坐夜车</span><span class="st">0.4s</span></div>
+                <div class="srow done"><span class="si"><i data-ic="check"></i></span><span>已读取车票：去 G835 · 返 T310</span><span class="st">已就绪</span></div>
+                <div class="srow active"><span class="si"></span><span>正在生成分天行程：三餐 / 景点 / 交通耗时…</span><span class="st">进行中</span></div>
+                <div class="srow wait"><span class="si"></span><span>整理回复并提取地图坐标</span><span class="st">下一步</span></div>
+              </div>
+              <div class="elapsed"><i data-ic="clock"></i><span>已用时 00:12 · 预计还需 5–15 秒 · 可继续输入，不阻塞</span></div>
+            </div>
+          </div>
+
+          <div class="skcard">
+            <span class="sktag">行程卡 · 骨架屏</span>
+            <div class="skh"><span class="skb"></span><span class="skl" style="width:96px"></span><span class="skl" style="width:54px;margin-left:auto"></span></div>
+            <div class="skl" style="width:56%;height:11px"></div>
+            <div class="skmeals"><span class="skm"></span><span class="skm"></span><span class="skm"></span></div>
+            <div class="skline" style="width:92%"></div>
+            <div class="skline" style="width:76%"></div>
+            <div class="skline" style="width:84%"></div>
+          </div>
+
+          <div class="cmp2">
+            <div class="c2 bad"><span class="cl2"><i data-ic="x"></i>普通加载</span><span>「思考中…」转圈，不知道在等什么、还要等多久</span></div>
+            <div class="c2 good"><span class="cl2"><i data-ic="check"></i>现在</span><span>具体步骤 + 耗时提示 + 骨架屏占位，等待可感知、内容不跳动</span></div>
+          </div>
+
+          <div class="cand-foot" style="margin-top:0"><i data-ic="zap"></i><span>同一套 SSE 状态也用于：查天气 / 查 12306（约 10–30 秒）/ 整理回复</span></div>
+        </div>
+
+        <div class="dnote">
+          <div class="dn-t"><i data-ic="check-circle"></i>设计要点</div>
+          <div class="mini-list">
+            <div class="mi"><i data-ic="check"></i><span><b>说清在等什么</b>：状态气泡写「正在查 12306 实时车票（约 10–30 秒）」，比「思考中…」更安心</span></div>
+            <div class="mi"><i data-ic="check"></i><span><b>结构先到位</b>：行程卡区域先出骨架屏，内容到达后原位填充，减少跳动感</span></div>
+            <div class="mi"><i data-ic="check"></i><span><b>失败可降级</b>：模型没给 ui 块时正文照常显示，功能降级不影响聊天</span></div>
+          </div>
+        </div>
+
+        <div class="takeaway">
+          <span class="tk"><i data-ic="clock"></i></span>
+          <div><div class="tt1">等待体验</div><div class="tt2">「思考中…」→ 具体步骤 + 预计 10–30 秒</div></div>
+        </div>
+      </section>
+
+      <!-- ============ panel 3: clickable stepper ============ -->
+      <section class="dpanel">
+        <div class="dp-head">
+          <span class="dp-no">03</span>
+          <h3>步骤条可回退<span>改前面一步，不重出全篇</span></h3>
+          <span class="tag amber">顶部导航</span>
+        </div>
+
+        <div class="mockwin" style="gap:8px">
+          <div class="time-tag">顶部 6 步进度 · 点击任意一步</div>
+
+          <div class="stepzoom">
+            <div class="sz-row">
+              <div class="sz done"><span class="sn"><i data-ic="check"></i></span><span class="sl">需求</span><span class="arrow">›</span></div>
+              <div class="sz done"><span class="sn"><i data-ic="check"></i></span><span class="sl">天气</span><span class="arrow">›</span></div>
+              <div class="sz target"><span class="sn">3</span><span class="sl">交通</span><span class="arrow">›</span></div>
+              <div class="sz done"><span class="sn"><i data-ic="check"></i></span><span class="sl">住宿</span><span class="arrow">›</span></div>
+              <div class="sz now"><span class="sn">5</span><span class="sl">行程</span><span class="arrow">›</span></div>
+              <div class="sz"><span class="sn">6</span><span class="sl">预算</span></div>
+            </div>
+            <div class="sz-hint"><i data-ic="mouse"></i>鼠标点击 ③ 交通（已完成步骤也可点）</div>
+          </div>
+
+          <div class="rollback">
+            <div class="rb-t"><i data-ic="rotate-ccw"></i>回到 ③ 交通重新选？</div>
+            <div class="rb-row keep"><b>保留</b><span>需求、天气，以及其他天已确认的行程</span></div>
+            <div class="rb-row upd"><b>按需更新</b><span>④ 住宿位置（换到达站时）、首尾日行程、预算与清单</span></div>
+            <div class="rb-row keep"><b>不重来</b><span>只更新受影响的下游模块，逐个请你确认</span></div>
+            <div class="rb-btns"><span class="primary">回到交通，重新给方案</span><span class="ghost">先不改</span></div>
+          </div>
+
+          <div class="after-rb"><i data-ic="check-circle"></i><span>点击后：AI 说「<b>已回到 ③ 交通</b>，已拉取 3 个去程方案；选完后我会确认住宿 / 首尾日行程 / 预算是否要跟着变。」</span></div>
+
+          <div class="downstream">
+            <div class="ds-t"><i data-ic="layers"></i>选完新车次后 · 下游影响预览</div>
+            <div class="ds-grid">
+              <div class="ds keep"><i data-ic="check-circle"></i>④ 住宿 · 不变<span>到达站相同，酒店不用换</span></div>
+              <div class="ds upd"><i data-ic="refresh"></i>⑤ 首尾日行程 · 微调<span>按新时刻重排首尾日</span></div>
+              <div class="ds upd"><i data-ic="refresh"></i>⑥ 预算 · 重算<span>车票差价自动更新</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dnote">
+          <div class="dn-t"><i data-ic="check-circle"></i>设计要点</div>
+          <div class="mini-list">
+            <div class="mi"><i data-ic="check"></i><span><b>进度可见</b>：✓ 已完成、橙色高亮当前步、灰色待办——6 步进度一眼看清</span></div>
+            <div class="mi"><i data-ic="check"></i><span><b>回退有预期</b>：确认弹层先说清「保留什么、更新什么」，再执行</span></div>
+            <div class="mi"><i data-ic="check"></i><span><b>下游逐个确认</b>：改完交通不会静默改掉住宿和行程，每一步都让用户点头</span></div>
+          </div>
+        </div>
+
+        <div class="takeaway">
+          <span class="tk"><i data-ic="rotate-ccw"></i></span>
+          <div><div class="tt1">修改代价</div><div class="tt2">整套重来 → 只更新受影响的下游模块</div></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="logic-strip">
+      <span class="logic-label"><i data-ic="route"></i>设计逻辑</span>
+      <div class="logic-flow">
+        <span class="logic-step"><b>1</b><em>选择零门槛</em>候选卡片点一下就行</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>2</b><em>等待可感知</em>SSE 状态气泡 + 骨架屏</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>3</b><em>修改不焦虑</em>步骤条回退 + 只更新下游</span>
+      </div>
+      <div class="logic-tail">共同目标：<b>把控制感交还给用户</b></div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <span>旅游规划小助手 · 版本原型 <b>PRD v0.7 / 网页 v2 · 细节 A：对话侧三个关键交互</b> · 2026-12-24</span>
+    <span>细节 1 / 2 · 原型 07b / 08 · 示例数据非实时</span>
+  </footer>
+</div>
+<script src="../assets/icons.js"></script>
+</body>
+</html>

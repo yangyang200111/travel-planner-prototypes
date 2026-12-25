@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PRD v0.1 · 需求初稿（仅文档）— 旅游规划小助手原型</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<style>
+  .two-col{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 452px;gap:20px}
+  .chat-grow{flex:1;min-height:0}
+  .chat-grow .chat-body{justify-content:center}
+  .rail{gap:9px}
+  .rail .rcard{padding:12px 15px;border-radius:15px}
+  .rail .rcard-h{margin-bottom:8px}
+  .rail .cap{padding:6px 8px}
+  .rail .rule p{line-height:1.45}
+  .rail .rules{gap:7px}
+  .rail .zone-mini{padding:6px 9px}
+  .rail .rcard-note{margin-top:7px;line-height:1.5}
+  .rail .scope-list{gap:5px}
+  .rail .scope-end{margin-top:8px;padding-top:8px}
+  .need-lead{font-size:14px;line-height:1.65;color:var(--ink2);margin-bottom:10px}
+  .need-lead b{color:var(--teal-800);font-weight:800}
+  .need-card{border:1px solid #CFE6E0;border-radius:14px;background:linear-gradient(180deg,#FBFEFD,#F3FAF8);padding:12px 13px 13px;position:relative;overflow:hidden}
+  .need-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,#0F7B72,#3BBFAB 55%,#FBBF24)}
+  .need-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding:1px 2px 0}
+  .need-head .nt{font-size:13.5px;font-weight:800;color:var(--teal-900);display:flex;align-items:center;gap:6px}
+  .need-head .nt .ic{width:15px;height:15px;color:var(--teal-600)}
+  .need-head .tag{margin-left:auto}
+  .need-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .need-row{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid #DCEAE6;border-radius:10px;padding:8px 10px;min-width:0}
+  .need-row .nic{width:27px;height:27px;border-radius:8px;background:var(--teal-50);border:1px solid #CFE9E3;color:var(--teal-700);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .need-row .nic .ic{width:14px;height:14px}
+  .need-row .nb{min-width:0;line-height:1.35}
+  .need-row .nlabel{font-size:12.8px;font-weight:800;color:var(--ink);display:flex;align-items:baseline;gap:6px}
+  .need-row .nlabel i{font-style:normal;font-size:10.5px;font-weight:700;color:#C2410C;background:#FFF1E2;border-radius:5px;padding:0 5px;line-height:1.55}
+  .need-row .nhint{font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .need-row .nhint b{color:var(--teal-700);font-weight:700}
+  .need-example{display:flex;gap:8px;align-items:flex-start;background:#FFF8EC;border:1px dashed #EFCF9B;border-radius:10px;padding:8px 10px;margin-top:9px;font-size:12px;line-height:1.55;color:#7A4307}
+  .need-example .ic{width:14px;height:14px;color:#D97706;margin-top:2px}
+  .need-example b{font-weight:800;color:#92400E}
+  .need-example span{font-weight:600}
+
+  /* capability grid */
+  .cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .cap{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid #DBEAE6;border-radius:10px;background:#fff;font-size:12.6px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .cap .cic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--teal-50);color:var(--teal-700);border:1px solid #D2EBE5}
+  .cap:nth-child(2n) .cic{background:var(--amber-50);color:var(--amber-700);border-color:#F3DDB8}
+  .cap .cic .ic{width:14px;height:14px}
+
+  .rules{display:flex;flex-direction:column;gap:9px}
+  .rule{display:flex;gap:10px;align-items:flex-start}
+  .rule .rn{font-family:var(--num);font-size:12px;font-weight:700;color:var(--teal-700);background:var(--teal-50);border:1px solid #C9E8E2;border-radius:7px;padding:1px 6px;margin-top:1px;flex:none}
+  .rule h5{margin:0 0 1px;font-size:13px;font-weight:800;color:var(--teal-900)}
+  .rule p{margin:0;font-size:12px;line-height:1.55;color:var(--ink3)}
+
+  .scope-list{display:flex;flex-direction:column;gap:8px}
+  .scope-row{display:flex;align-items:flex-start;gap:8px;font-size:12.6px;line-height:1.55;color:var(--ink2)}
+  .scope-row .ic{width:14px;height:14px;color:var(--teal-600);margin-top:3px}
+  .scope-row b{color:var(--teal-900);font-weight:800}
+  .scope-end{margin-top:11px;padding-top:10px;border-top:1px dashed #D8E8E3;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink3);font-weight:600}
+  .scope-end .next{display:inline-flex;align-items:center;gap:4px;color:var(--teal-700);font-weight:800}
+  .scope-end .next .ic{width:12px;height:12px}
+
+  /* after-flow preview */
+  .next-preview{margin-top:12px;border:1px dashed #BFDDD7;border-radius:14px;background:linear-gradient(180deg,#F8FCFB,#F1F8F6);padding:11px 12px 10px}
+  .np-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--teal-800);margin-bottom:8px}
+  .np-head .ic{width:14px;height:14px}
+  .np-head span{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}
+  .np-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .np-tile{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #DBEAE6;border-radius:10px;padding:7px 9px;font-size:12.2px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .np-tile .ic{width:14px;height:14px;color:var(--teal-600)}
+  .np-foot{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.5}
+  .np-foot .ic{width:13px;height:13px;color:#D97706}
+
+  /* zones preview */
+  .zone-mini{border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.55}
+  .zone-mini+.zone-mini{margin-top:7px}
+  .zone-mini .zt{font-weight:800;font-size:12.2px;display:flex;align-items:center;gap:5px;margin-bottom:1px}
+  .zone-mini .zt .ic{width:13px;height:13px}
+  .zone-mini.ref{background:var(--teal-50);border:1px solid #C9E8E2;color:#2B504C}
+  .zone-mini.ref .zt{color:var(--teal-700)}
+  .zone-mini.ver{background:var(--amber-50);border:1px solid #F4DDB4;color:#6F4A14}
+  .zone-mini.ver .zt{color:var(--amber-700)}
+</style>
+</head>
+<body class="board">
+<div class="plate">
+  <header class="p-head">
+    <div class="p-title">
+      <div class="p-kicker">
+        <span class="ver-badge doc">PRD v0.1</span>
+        <span class="ver-badge none">仅文档 · 未实现</span>
+        <span class="stage-pill">定义期 · 需求初稿</span>
+        <span class="sep"></span><span class="idx">迭代 01 / 09</span>
+      </div>
+      <h1>先问清楚，再给方案 <span class="thin">· 一次性需求补全</span></h1>
+      <p class="p-sub">用户只说了「想去西安」——不拼半成品，把缺失的 6 项关键信息一次列全，每项都带示例</p>
+    </div>
+    <div class="quote-card">
+      <div class="q-mark">“</div>
+      <div class="q-label"><i data-ic="message"></i>触发原话</div>
+      <div class="q-text">「先写出一个 prd 需求文档，先不要做」</div>
+      <div class="q-from">→ 从 0 梳理 8 项能力、数据边界、补全规则与交互流程</div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <div class="two-col">
+      <!-- ============ chat window ============ -->
+      <section class="win chat-grow">
+        <div class="sk-head">
+          <span class="logo"><i data-ic="send"></i></span>
+          <div class="brand-txt">
+            <span class="bt">旅游规划小助手</span>
+            <span class="bs">Claude Code · Skill 对话</span>
+          </div>
+          <span class="pill">对话体验示意 · 当时未实现</span>
+          <span class="sp"></span>
+          <span class="ghost"><i data-ic="sparkles"></i>一项能力，一句回应</span>
+        </div>
+
+        <div class="chat-body">
+          <div class="time-tag">今天 14:20</div>
+
+          <div class="msg user">
+            <div class="bubble">我元旦想去陕西西安，帮我规划一下吧～</div>
+          </div>
+
+          <div class="msg">
+            <span class="avatar"><i data-ic="sparkles"></i></span>
+            <div class="bubble" style="flex:1;max-width:930px">
+              <div class="need-lead">
+                好呀，西安元旦很值得去！日期我先帮你换算成 <b>2027-01-01（周五）— 01-03（周日）</b>。<br>
+                为了不给你拼一份半成品方案，先把下面 <b>6 项</b> 一次补齐：
+              </div>
+
+              <div class="need-card">
+                <div class="need-head">
+                  <span class="nt"><i data-ic="clipboard"></i>需求确认单</span>
+                  <span class="tag amber"><i data-ic="info"></i>还差 6 项 · 一次问全</span>
+                </div>
+                <div class="need-grid">
+                  <div class="need-row">
+                    <span class="nic"><i data-ic="map-pin"></i></span>
+                    <div class="nb"><div class="nlabel">出发城市 <i>必填</i></div><div class="nhint">从哪个城市出发？ 例：<b>武汉</b></div></div>
+                  </div>
+                  <div class="need-row">
+                    <span class="nic"><i data-ic="calendar"></i></span>
+                    <div class="nb"><div class="nlabel">出行日期 / 天数 <i>必填</i></div><div class="nhint">1 月 1 日–3 日，<b>玩 3 天</b> 可以吗？</div></div>
+                  </div>
+                  <div class="need-row">
+                    <span class="nic"><i data-ic="users"></i></span>
+                    <div class="nb"><div class="nlabel">出行人数 <i>必填</i></div><div class="nhint">几个人一起去？ 例：<b>2 人</b></div></div>
+                  </div>
+                  <div class="need-row">
+                    <span class="nic"><i data-ic="wallet"></i></span>
+                    <div class="nb"><div class="nlabel">预算区间 <i>必填</i></div><div class="nhint">是<b>总预算</b>还是人均？ 例：2 人共 2000 元</div></div>
+                  </div>
+                  <div class="need-row">
+                    <span class="nic"><i data-ic="heart"></i></span>
+                    <div class="nb"><div class="nlabel">偏好 <i>必填</i></div><div class="nhint">休闲 / 美食 / 打卡 / 亲子… 例：<b>美食 + 休闲</b></div></div>
+                  </div>
+                  <div class="need-row">
+                    <span class="nic"><i data-ic="train"></i></span>
+                    <div class="nb"><div class="nlabel">交通时间偏好 <i>必填</i></div><div class="nhint">高铁还是飞机？ 例：<b>不坐夜车</b></div></div>
+                  </div>
+                </div>
+                <div class="need-example">
+                  <i data-ic="edit"></i>
+                  <div><b>不用逐条回，一条消息一起说就行：</b><span>「武汉出发，1 月 1 日–3 日，2 人，总预算 2000，偏好美食，不坐夜车。」</span></div>
+                </div>
+              </div>
+
+              <div class="next-preview">
+                <div class="np-head"><i data-ic="arrow-right"></i>信息补齐后，我会按这个顺序一次给你<span>PRD v0.1 · 一次性给全</span></div>
+                <div class="np-grid">
+                  <div class="np-tile"><i data-ic="sun"></i>① 天气参考</div>
+                  <div class="np-tile"><i data-ic="train"></i>② 交通方案对比</div>
+                  <div class="np-tile"><i data-ic="route"></i>③ 分天行程规划</div>
+                  <div class="np-tile"><i data-ic="wallet"></i>④ 预算 · 行李 · 避雷</div>
+                </div>
+                <div class="np-foot"><i data-ic="shield"></i><span>实时信息只用查询结果说话并标注来源；查不到或有时效的内容，统一放进【需要自行核验的实时信息】。</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <span class="ph">一条消息回复上面 6 项，例如：武汉出发，2 人，玩 3 天…</span>
+            <span class="mic"><i data-ic="mic"></i></span>
+            <span class="send"><i data-ic="send"></i>发送</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ rail ============ -->
+      <aside class="rail">
+        <div class="rcard">
+          <div class="rcard-h"><span class="ric"><i data-ic="grid"></i></span>PRD v0.1 能力范围 <small>8 项</small></div>
+          <div class="cap-grid">
+            <div class="cap"><span class="cic"><i data-ic="sun"></i></span>目的地天气参考</div>
+            <div class="cap"><span class="cic"><i data-ic="train"></i></span>火车 / 飞机方案</div>
+            <div class="cap"><span class="cic"><i data-ic="route"></i></span>行程规划</div>
+            <div class="cap"><span class="cic"><i data-ic="camera"></i></span>景点美食住宿</div>
+            <div class="cap"><span class="cic"><i data-ic="wallet"></i></span>预算估算</div>
+            <div class="cap"><span class="cic"><i data-ic="luggage"></i></span>行李清单</div>
+            <div class="cap"><span class="cic"><i data-ic="alert"></i></span>出行避雷</div>
+            <div class="cap"><span class="cic"><i data-ic="compass"></i></span>换乘思路</div>
+          </div>
+        </div>
+
+        <div class="rcard">
+          <div class="rcard-h"><span class="ric"><i data-ic="shield"></i></span>三条初始规则 <small>写在最前面</small></div>
+          <div class="rules">
+            <div class="rule"><span class="rn">01</span><div><h5>真实优先</h5><p>实时天气、车次、票价只用真实查询结果说话，不编造</p></div></div>
+            <div class="rule"><span class="rn">02</span><div><h5>先补全，再规划</h5><p>关键信息缺失时一次性集中反问，不拼凑半成品方案</p></div></div>
+            <div class="rule"><span class="rn">03</span><div><h5>结论清晰</h5><p>区分「参考信息」与「需要自行核验的实时信息」，列表化表达</p></div></div>
+          </div>
+        </div>
+
+        <div class="rcard amber">
+          <div class="rcard-h"><span class="ric"><i data-ic="eye"></i></span>输出规范 · 信息两区 <small>必须区分标注</small></div>
+          <div class="zone-mini ref"><div class="zt"><i data-ic="check-circle"></i>【参考信息】</div>景点、美食、住宿类型、行程安排、预算估算区间等非实时内容</div>
+          <div class="zone-mini ver"><div class="zt"><i data-ic="alert"></i>【需要自行核验的实时信息】</div>天气数值、车次票价余票、门票价格、开放时间、预约要求、房价</div>
+          <div class="rcard-note">数据注明来源与查询时间；估算注明「估算」；以官方最新为准。</div>
+        </div>
+
+        <div class="rcard teal">
+          <div class="rcard-h"><span class="ric"><i data-ic="file"></i></span>本版交付边界</div>
+          <div class="scope-list">
+            <div class="scope-row"><i data-ic="check-circle"></i><span><b>只写文档：</b>PRD 初稿，不写代码、不做界面</span></div>
+            <div class="scope-row"><i data-ic="check-circle"></i><span><b>只定规则：</b>能力 / 边界 / 补全 / 输出 / 交互</span></div>
+            <div class="scope-row"><i data-ic="check-circle"></i><span><b>界面说明：</b>本页为「需求补全」体验原型示意</span></div>
+          </div>
+          <div class="scope-end">
+            <span>下一版</span>
+            <span class="next">PRD v0.2 · 贴心提醒 + 语音模块（仍为文档） <i data-ic="arrow-right"></i></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="logic-strip">
+      <span class="logic-label"><i data-ic="route"></i>设计逻辑</span>
+      <div class="logic-flow">
+        <span class="logic-step"><b>1</b><em>用户零散表达</em>「想去西安」</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>2</b><em>识别关键信息缺口</em>出发地 / 日期 / 人数 / 预算 / 偏好 / 交通</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>3</b><em>一次性集中反问</em>每项带示例与默认值</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>4</b><em>用户一条消息补齐</em>进入规划</span>
+      </div>
+      <div class="logic-tail">核心转变：<b>被动回答 → 主动补全</b></div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <span>旅游规划小助手 · 版本原型 <b>PRD v0.1 · 需求初稿（仅文档，未实现）</b> · 2026-12-24</span>
+    <span>原型 01 / 08 · 示例数据非实时</span>
+  </footer>
+</div>
+<script src="../assets/icons.js"></script>
+</body>
+</html>

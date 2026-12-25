@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PRD v0.7 · 双栏工作台 → 实际版本：网页 v2 上线 — 旅游规划小助手原型</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<link rel="stylesheet" href="../assets/v2.css">
+<style>
+  .quote-card{width:590px}
+</style>
+</head>
+<body class="board">
+<div class="plate">
+  <header class="p-head">
+    <div class="p-title">
+      <div class="p-kicker">
+        <span class="ver-badge doc">PRD v0.7</span>
+        <span class="ver-badge prod">网页 v2 上线</span>
+        <span class="stage-pill">体验升级 · 双栏工作台</span>
+        <span class="sep"></span><span class="idx">迭代 08 / 09</span>
+      </div>
+      <h1>双栏工作台 <span class="thin">· 左边看行程，右边看地图</span></h1>
+      <p class="p-sub">6 步步骤条可点击回退 · 分天行程卡（三餐 / 景点 / 住宿 / 交通耗时 / 雨天备选）· 候选卡片 · 局部替换 · SSE 过程反馈</p>
+    </div>
+    <div class="quote-card long">
+      <div class="q-mark">“</div>
+      <div class="q-label"><i data-ic="message"></i>触发原话</div>
+      <div class="q-text">「左栏放聊天和分天行程卡，右栏放地图，顶部加上步骤条，把进度条做成可以点击回退的进度条，候选卡片和局部替换，ai 生成时展示过程反馈」</div>
+      <div class="q-from">→ 实际版本：网页 v2（端口 8766）；保留网页 v1 聊天页，另起双栏工作台</div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <section class="win v2win">
+      <div class="chrome">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="navic"><i data-ic="chevron-left"></i><i data-ic="chevron-right"></i><i data-ic="refresh"></i></span>
+        <span class="urlpill"><i data-ic="lock"></i>127.0.0.1:8766 · 旅游规划小助手 · 网页 v2</span>
+        <span class="side"><i data-ic="globe"></i>本地预览</span>
+      </div>
+
+      <div class="v2-head">
+        <span class="logo"><i data-ic="send"></i></span>
+        <span class="bt">旅游规划小助手</span>
+        <span class="ver">网页 v2 · 双栏工作台</span>
+        <span class="sp"></span>
+        <span class="switch"><span>语音输出</span><span class="track"></span></span>
+        <span class="hbtn"><i data-ic="plus"></i>新对话</span>
+      </div>
+
+      <!-- 6-step stepper -->
+      <div class="v2-stepper">
+        <span class="vstep done"><span class="sn"><i data-ic="check"></i></span>需求<span class="sd">已完成</span></span>
+        <span class="vstep done"><span class="sn"><i data-ic="check"></i></span>天气<span class="sd">已确认</span></span>
+        <span class="vstep done"><span class="sn"><i data-ic="check"></i></span>交通<span class="sd">已选 G835 / T310</span></span>
+        <span class="vstep done"><span class="sn"><i data-ic="check"></i></span>住宿<span class="sd">钟楼酒店</span></span>
+        <span class="vstep active"><span class="sn">5</span>行程<span class="sd">生成完成 · 待确认</span></span>
+        <span class="vstep todo"><span class="sn">6</span>预算 / 清单<span class="sd">下一步</span></span>
+      </div>
+
+      <div class="v2-ws">
+        <!-- ============ left ============ -->
+        <section class="v2-left">
+          <div class="v2-tabs">
+            <span class="v2-tab"><i data-ic="message"></i>对话</span>
+            <span class="v2-tab active"><i data-ic="calendar"></i>行程卡 <span class="badge">3 天 · 新</span></span>
+          </div>
+
+          <div class="v2-plan">
+            <!-- Day 1 -->
+            <article class="day">
+              <div class="day-h">
+                <span class="dbadge d1">D1</span>
+                <span class="ddate">2027-01-01 周五</span>
+                <span class="dw"><i data-ic="sun"></i>晴间少云 · -2℃ ~ 7℃</span>
+              </div>
+              <div class="day-title">抵达日 · 城墙里慢逛 <span class="tag teal">节奏：轻松</span></div>
+              <div class="meals">
+                <div class="meal"><b><i data-ic="coffee"></i>早餐</b>高铁简餐（G835 上解决）</div>
+                <div class="meal"><b><i data-ic="bowl"></i>午餐</b>钟楼小区 · 肉夹馍 + 凉皮</div>
+                <div class="meal"><b><i data-ic="bowl"></i>晚餐</b>回民街 · 羊肉泡馍 + 甑糕</div>
+              </div>
+              <ul class="tl">
+                <li>
+                  <span class="tt">10:01–12:59</span>
+                  <div class="tb"><div class="tn"><span class="k transit">交通</span>G835 汉口 → 西安东</div><div class="td">二等座 <b>¥428/人</b> · 2h58m · 已选去程</div></div>
+                </li>
+                <li>
+                  <span class="tt">13:00–14:40</span>
+                  <div class="tb"><div class="tn"><span class="k transit">交通</span>西安东站 → 钟楼酒店 · 约 45 分钟</div><div class="td">地铁 + 步行 · 办理入住放行李（<b>¥360/晚</b> · 估算）</div></div>
+                </li>
+                <li>
+                  <span class="tt">15:00–16:40</span>
+                  <div class="tb"><div class="tn"><span class="k spot">景点 1</span>西安城墙 · 永宁门 <span style="font-size:10.2px;color:var(--ink3);font-weight:600">停留 100 分钟</span></div><div class="td">登城墙骑行看日落 · 门票 ¥54（以官方为准）</div></div>
+                  <span class="trep"><i data-ic="refresh"></i>替换</span>
+                </li>
+                <li class="replacing">
+                  <span class="tt">17:10–18:40</span>
+                  <div class="tb"><div class="tn"><span class="k spot">景点 2</span>回民街 + 大皮院 <span style="font-size:10.2px;color:var(--ink3);font-weight:600">停留 90 分钟</span></div><div class="td">逛吃晚饭 · 免费 · <b>正在挑选替换方案 ↓</b></div></div>
+                  <span class="trep hot"><i data-ic="refresh"></i>替换中</span>
+                </li>
+                <li>
+                  <span class="tt">19:30</span>
+                  <div class="tb"><div class="tn"><span class="k stay">住宿</span>返回钟楼酒店</div><div class="td">步行约 10 分钟 · 今日机动约 40 分钟</div></div>
+                </li>
+              </ul>
+              <div class="day-foot"><i data-ic="umbrella"></i><span><b>雨天备选：</b>陕西历史博物馆（室内，需提前预约）· 今日总步行约 6 km</span></div>
+            </article>
+
+            <!-- Day 2 (partially covered by replace sheet) -->
+            <article class="day">
+              <div class="day-h">
+                <span class="dbadge d2">D2</span>
+                <span class="ddate">2027-01-02 周六</span>
+                <span class="dw"><i data-ic="sun"></i>晴 · -1℃ ~ 8℃</span>
+              </div>
+              <div class="day-title">博物馆与盛唐夜色 <span class="tag amber">核心日 · 需预约</span></div>
+              <div class="meals">
+                <div class="meal"><b><i data-ic="coffee"></i>早餐</b>酒店旁 · 胡辣汤 + 饼</div>
+                <div class="meal"><b><i data-ic="bowl"></i>午餐</b>小寨 · 长安大牌档</div>
+                <div class="meal"><b><i data-ic="bowl"></i>晚餐</b>大雁塔旁 · 陕菜</div>
+              </div>
+              <ul class="tl">
+                <li><span class="tt">09:00–11:40</span><div class="tb"><div class="tn"><span class="k spot">景点 1</span>陕西历史博物馆 <span style="font-size:10.2px;color:var(--ink3);font-weight:600">停留 160 分钟</span></div></div></li>
+              </ul>
+            </article>
+
+            <!-- replace sheet -->
+            <div class="repsheet">
+              <div class="rs-head">
+                <span class="rt"><i data-ic="refresh"></i>替换景点 · D1 回民街 + 大皮院</span>
+                <span class="rsub">AI 给 3 个候选 · 只更新当天行程与地图</span>
+                <span class="rx"><i data-ic="x"></i></span>
+              </div>
+              <div class="rs-grid">
+                <div class="rs-card">
+                  <div class="rn"><i data-ic="spark"></i>永兴坊</div>
+                  <div class="rd">非遗美食街区，摔碗酒 / 陕北小吃；18:00 后氛围最好</div>
+                  <div class="rb"><i data-ic="check"></i>用这个</div>
+                </div>
+                <div class="rs-card">
+                  <div class="rn"><i data-ic="spark"></i>洒金桥</div>
+                  <div class="rd">本地人夜宵街，小炒泡馍 / 烤肉；离钟楼约 10 分钟车程</div>
+                  <div class="rb"><i data-ic="check"></i>用这个</div>
+                </div>
+                <div class="rs-card">
+                  <div class="rn"><i data-ic="spark"></i>书院门 · 顺城巷</div>
+                  <div class="rd">城墙根慢逛 + 咖啡小店；适合傍晚散步、拍城墙夜景</div>
+                  <div class="rb"><i data-ic="check"></i>用这个</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v2-comp">
+            <div class="cin"><span class="ph">想改哪里直接说：第 2 天别太赶 / 回到交通 / 把回民街换成洒金桥…</span><span class="send"><i data-ic="send"></i>发送</span></div>
+          </div>
+        </section>
+
+        <!-- ============ right ============ -->
+        <section class="v2-right">
+          <div class="v2-maphead">
+            <span class="mt"><i data-ic="map"></i>行程地图</span>
+            <span class="note">位置示意 · 按经纬度绘制</span>
+            <span class="v2-chips">
+              <span class="dchip on">全部</span><span class="dchip d1">D1</span><span class="dchip d2">D2</span><span class="dchip d3">D3</span>
+            </span>
+          </div>
+          <div class="v2-maparea" id="map07">
+            <div class="map-legend">
+              <div class="lg"><i style="background:#0F7B72"></i>D1 抵达日</div>
+              <div class="lg"><i style="background:#D97706"></i>D2 博物馆日</div>
+              <div class="lg"><i style="background:#6D4AE0"></i>D3 返程日</div>
+              <div class="lg"><span class="bd"><i data-ic="bed" style="width:9px;height:9px"></i></span>住宿 · 钟楼</div>
+            </div>
+          </div>
+          <div class="v2-mapfoot">
+            <span>按行程卡中的经纬度绘制 · 点位为示意，非导航</span>
+            <span>共 <b>7</b> 个点位 · D1 / D2 / D3</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div class="logic-strip">
+      <span class="logic-label"><i data-ic="route"></i>设计逻辑</span>
+      <div class="logic-flow">
+        <span class="logic-step"><b>1</b><em>左栏双视图</em>对话 ↔ 分天行程卡</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>2</b><em>右栏地图联动</em>按天配色 + 编号点位</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>3</b><em>步骤条可回退</em>点任一步重开该模块</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>4</b><em>候选卡片 / 局部替换</em>只改选中的那一处</span>
+      </div>
+      <div class="logic-tail">核心转变：<b>读文字方案 → 看板式决策</b></div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <span>旅游规划小助手 · 版本原型 <b>PRD v0.7 · 双栏工作台 → 实际版本：网页 v2（端口 8766）</b> · 2026-12-24</span>
+    <span>原型 07 / 08 · 行程 / 坐标 / 票价为示例</span>
+  </footer>
+</div>
+<script src="../assets/icons.js"></script>
+<script src="../assets/map.js"></script>
+<script>
+  hydrateIcons();
+  renderTripMap(document.getElementById('map07'), { zoom: 1, cx: 108.9515, cy: 34.2425, routeW: 3.4, minDist: 30, labels: true });
+</script>
+</body>
+</html>

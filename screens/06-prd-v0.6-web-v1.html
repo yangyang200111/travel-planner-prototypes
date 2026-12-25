@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PRD v0.6 · 车票早 / 中 / 晚分组 → Skill 迭代 + 网页 v1 更新 — 旅游规划小助手原型</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<link rel="stylesheet" href="../assets/v1.css">
+<style>
+  .v1-scroll{display:flex;flex-direction:column;justify-content:center}
+  .v1-col{width:100%;padding:0 16px;max-width:824px}
+
+  .t-head{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+  .t-head .tt{font-size:15px;font-weight:900;color:var(--teal-950);letter-spacing:.01em}
+  .t-head .tag{margin-left:auto}
+  .t-sub{font-size:11.5px;color:var(--ink3);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+  .t-sub .ic{width:12px;height:12px;color:var(--teal-500)}
+
+  .leg-block+.leg-block{margin-top:9px}
+  .leg-cap{display:flex;align-items:center;gap:6px;margin-bottom:5px;min-width:0}
+  .leg-pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:#fff;padding:2px 9px;border-radius:7px;white-space:nowrap}
+  .leg-pill.go{background:linear-gradient(135deg,#0F7B72,#12A094)}
+  .leg-pill.back{background:linear-gradient(135deg,#C2600B,#F09A1E)}
+  .leg-pill .ic{width:11px;height:11px}
+  .leg-cap .ld{font-size:12.3px;font-weight:800;color:var(--teal-900);white-space:nowrap}
+  .leg-cap .lr{font-size:11.5px;color:var(--ink3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .leg-cap .lt{margin-left:auto;font-size:10.5px;color:var(--ink3);font-weight:600;white-space:nowrap}
+
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .slot{border:1px solid #D9E8E4;border-radius:12px;background:#FCFEFD;padding:7px 9px 8px;min-width:0;position:relative}
+  .slot.main{border-color:#F1C57B;background:linear-gradient(165deg,#FFFCF5,#FFF6E8);box-shadow:0 8px 16px -14px rgba(217,119,6,.55)}
+  .slot-h{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+  .sico{width:21px;height:21px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .sico .ic{width:12px;height:12px}
+  .sico.m{background:#FEF0D4;color:#D97706}
+  .sico.n{background:#FDE7D2;color:#C2410C}
+  .sico.e{background:#ECE9FD;color:#5B45C9}
+  .sname{font-size:12.6px;font-weight:900;color:var(--teal-950)}
+  .srange{font-family:var(--num);font-size:10.6px;font-weight:600;color:var(--ink3);white-space:nowrap}
+  .slot-h .tag{margin-left:auto;font-size:10px;padding:1px 6px}
+  .slot-r1{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .strain{font-family:var(--num);font-size:16px;font-weight:700;color:var(--teal-950);line-height:1.15}
+  .sprice{margin-left:auto;font-family:var(--num);font-size:13px;font-weight:700;color:var(--teal-900);white-space:nowrap}
+  .sprice small{font-family:var(--font);font-size:9.6px;color:var(--muted);font-weight:600}
+  .sroute{display:flex;align-items:center;gap:4px;font-size:11.8px;font-weight:800;color:var(--ink);margin-top:2px;white-space:nowrap}
+  .sroute .ic{width:10px;height:10px;color:var(--teal-500)}
+  .swhen{font-family:var(--num);font-size:11.2px;font-weight:600;color:var(--ink2);margin-top:1px;white-space:nowrap}
+  .swhen b{font-weight:700;color:var(--teal-900)}
+  .sseat{font-size:10.6px;color:var(--ink3);font-weight:600;margin-top:1px;white-space:nowrap}
+  .sseat b{color:#15803D;font-weight:800}
+  .sreason{font-size:10.7px;color:var(--teal-700);font-weight:600;line-height:1.4;margin-top:4px;padding-top:3px;border-top:1px dashed #DCEAE6;min-height:33px}
+  .slot.main .sreason{color:#9A4A06;border-color:#F0D8AE}
+  .slot.empty{border:1px dashed #C7D8D4;background:repeating-linear-gradient(135deg,#FAFCFC 0,#FAFCFC 6px,#F2F7F6 6px,#F2F7F6 12px);display:flex;flex-direction:column;justify-content:center}
+  .slot.empty .et{display:flex;align-items:center;gap:5px;font-size:12.2px;font-weight:800;color:var(--ink3)}
+  .slot.empty .et .ic{width:14px;height:14px;color:#7C8FA0}
+  .slot.empty .ep{font-size:10.8px;color:var(--muted);line-height:1.45;margin-top:3px;font-weight:600}
+  .slot.empty .echip{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--teal-700);background:#fff;border:1px solid #CBE5DF;border-radius:999px;padding:2px 7px;margin-top:5px;align-self:flex-start}
+
+  .t-foot{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:7px;border-top:1px dashed #DCEAE6}
+  .t-foot .src{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--ink3);white-space:nowrap}
+  .t-foot .src .ic{width:11px;height:11px;color:var(--teal-500)}
+  .t-foot .pickhint{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--teal-800);background:var(--teal-50);border:1px solid #C9E6E0;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .t-foot .pickhint .kbd{font-family:var(--num);font-weight:700;background:#fff;border:1px solid #CBE5DF;border-radius:4px;padding:0 4px}
+  .t-foot .pickhint .ic{width:11px;height:11px}
+
+  /* rail */
+  .ruler{margin:2px 0 9px}
+  .ruler-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid #D5E5E1}
+  .ruler-bar i{display:block;height:100%}
+  .ruler-ticks{display:flex;justify-content:space-between;font-family:var(--num);font-size:10px;color:var(--muted);margin-top:3px;font-weight:600}
+  .slots-rule{display:flex;flex-direction:column;gap:6px}
+  .sr{display:flex;gap:8px;align-items:flex-start}
+  .sr .sico{margin-top:1px}
+  .sr-l{font-size:12.4px;font-weight:800;color:var(--teal-900);display:flex;align-items:center;gap:5px}
+  .sr-l span{font-family:var(--num);font-size:10.8px;font-weight:600;color:var(--ink3)}
+  .sr p{margin:1px 0 0;font-size:11.4px;line-height:1.45;color:var(--ink3)}
+  .cmp{border-radius:11px;padding:8px 10px;font-size:11.7px;line-height:1.55}
+  .cmp.before{background:#F6F8F8;border:1px solid #E1E9E7;color:var(--ink3)}
+  .cmp.after{background:var(--teal-50);border:1px solid #C6E6DF;color:var(--teal-800);margin-top:6px;font-weight:600}
+  .cmp .cl{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;margin-bottom:2px}
+  .cmp.before .cl{color:var(--muted)}
+  .cmp.after .cl{color:var(--teal-700)}
+  .cmp .cl .ic{width:12px;height:12px}
+  .cmp s{color:#9BAEAA}
+  .bounds{display:flex;flex-direction:column;gap:6px}
+  .bd{display:flex;gap:7px;align-items:flex-start;font-size:11.7px;line-height:1.48;color:var(--ink2)}
+  .bd .ic{width:13px;height:13px;color:var(--teal-600);margin-top:2px}
+  .bd b{font-weight:800;color:var(--teal-900)}
+</style>
+</head>
+<body class="board">
+<div class="plate">
+  <header class="p-head">
+    <div class="p-title">
+      <div class="p-kicker">
+        <span class="ver-badge doc">PRD v0.6</span>
+        <span class="ver-badge prod">Skill 迭代 + 网页 v1 更新</span>
+        <span class="stage-pill">体验落地 · 车票分组</span>
+        <span class="sep"></span><span class="idx">迭代 07 / 09</span>
+      </div>
+      <h1>车票按「早 / 中 / 晚」排，<span class="thin">一眼选到合适的班次</span></h1>
+      <p class="p-sub">去程、返程统一按出发时间分三组，每组 1 个候选；没有合适车次就明确写「暂无」，不硬凑</p>
+    </div>
+    <div class="quote-card">
+      <div class="q-mark">“</div>
+      <div class="q-label"><i data-ic="train"></i>触发原话</div>
+      <div class="q-text">「交通方案给的时候可以按照早中晚启程时间排一下序」</div>
+      <div class="q-from">→ 早班 06:00–11:59 / 午间 12:00–17:59 / 晚间 18:00 后；去程、返程都适用</div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <div class="grid-v1">
+      <!-- ============ browser: web v1 ============ -->
+      <section class="win v1win">
+        <div class="chrome">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="navic"><i data-ic="chevron-left"></i><i data-ic="chevron-right"></i><i data-ic="refresh"></i></span>
+          <span class="urlpill"><i data-ic="lock"></i>127.0.0.1:8765 · 旅游规划小助手 v1</span>
+          <span class="side"><i data-ic="globe"></i>本地预览</span>
+        </div>
+
+        <div class="v1-head">
+          <span class="logo"><i data-ic="send"></i></span>
+          <div class="brand-txt">
+            <span class="bt">旅游规划小助手</span>
+            <span class="bs">真实天气 · 12306 车票 · 分模块确认 · 可回退修改</span>
+          </div>
+          <span class="ver">网页 v1 · 单页聊天</span>
+          <span class="sp"></span>
+          <span class="switch on"><span>语音输出</span><span class="track"></span></span>
+          <span class="hbtn"><i data-ic="plus"></i>新对话</span>
+        </div>
+
+        <div class="v1-scroll">
+          <div class="v1-col">
+            <div class="time-tag">今天 16:40 · ③ 交通模块（去程 + 返程）</div>
+
+            <div class="msg user">
+              <div class="bubble">武汉到西安，1 月 1 日去、1 月 3 日回，2 人，不坐夜车，帮我看看车票</div>
+            </div>
+
+            <div class="msg">
+              <span class="avatar"><i data-ic="sparkles"></i></span>
+              <div class="bubble" style="flex:1;max-width:100%">
+                <div class="t-head">
+                  <span class="tt">武汉 ⇄ 西安 · 车票方案</span>
+                  <span class="tag teal"><i data-ic="zap"></i>12306 实时查询</span>
+                  <span class="tag amber"><i data-ic="clock"></i>按出发时间排序</span>
+                </div>
+                <div class="t-sub"><i data-ic="users"></i>2 人 · 去程 2027-01-01 周五 / 返程 2027-01-03 周日 · 已按「不坐夜车」过滤跨夜车次</div>
+
+                <!-- outbound -->
+                <div class="leg-block">
+                  <div class="leg-cap">
+                    <span class="leg-pill go"><i data-ic="train"></i>去程</span>
+                    <span class="ld">2027-01-01 周五</span>
+                    <span class="lr">汉口 / 武汉 → 西安</span>
+                    <span class="lt">早 / 中 / 晚 各 1 个候选</span>
+                  </div>
+                  <div class="slots">
+                    <div class="slot main">
+                      <div class="slot-h"><span class="sico m"><i data-ic="sun"></i></span><span class="sname">早班</span><span class="srange">06:00–11:59</span><span class="tag solid-amber">⭐ 推荐</span></div>
+                      <div class="slot-r1"><span class="strain">G835</span><span class="sprice">¥428<small>/人</small></span></div>
+                      <div class="sroute">汉口 <i data-ic="arrow-right"></i> 西安东</div>
+                      <div class="swhen"><b>10:01</b> → <b>12:59</b> · 2h58m</div>
+                      <div class="sseat">二等座 · 余票 <b>5 张</b></div>
+                      <div class="sreason">上午出发不赶路，午后到西安还能逛半天</div>
+                    </div>
+                    <div class="slot">
+                      <div class="slot-h"><span class="sico n"><i data-ic="sun"></i></span><span class="sname">午间</span><span class="srange">12:00–17:59</span><span class="tag teal">备选</span></div>
+                      <div class="slot-r1"><span class="strain">G857</span><span class="sprice">¥398<small>/人</small></span></div>
+                      <div class="sroute">汉口 <i data-ic="arrow-right"></i> 西安北</div>
+                      <div class="swhen"><b>13:10</b> → <b>17:05</b> · 3h55m</div>
+                      <div class="sseat">二等座 · 余票 <b>充足</b></div>
+                      <div class="sreason">票价更低，不用早起</div>
+                    </div>
+                    <div class="slot">
+                      <div class="slot-h"><span class="sico e"><i data-ic="compass"></i></span><span class="sname">晚间</span><span class="srange">18:00 后</span><span class="tag teal">备选</span></div>
+                      <div class="slot-r1"><span class="strain">G861</span><span class="sprice">¥428<small>/人</small></span></div>
+                      <div class="sroute">汉口 <i data-ic="arrow-right"></i> 西安北</div>
+                      <div class="swhen"><b>18:25</b> → <b>22:10</b> · 3h45m</div>
+                      <div class="sseat">二等座 · 余票 <b>9 张</b></div>
+                      <div class="sreason">下班后出发，当晚到、不跨夜</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- return -->
+                <div class="leg-block">
+                  <div class="leg-cap">
+                    <span class="leg-pill back"><i data-ic="train"></i>返程</span>
+                    <span class="ld">2027-01-03 周日</span>
+                    <span class="lr">西安 → 汉口 / 武汉</span>
+                    <span class="lt">同一套分组规则</span>
+                  </div>
+                  <div class="slots">
+                    <div class="slot">
+                      <div class="slot-h"><span class="sico m"><i data-ic="sun"></i></span><span class="sname">早班</span><span class="srange">06:00–11:59</span><span class="tag teal">备选</span></div>
+                      <div class="slot-r1"><span class="strain">G834</span><span class="sprice">¥428<small>/人</small></span></div>
+                      <div class="sroute">西安北 <i data-ic="arrow-right"></i> 汉口</div>
+                      <div class="swhen"><b>08:05</b> → <b>11:25</b> · 3h20m</div>
+                      <div class="sseat">二等座 · 余票 <b>8 张</b></div>
+                      <div class="sreason">早去早回，下午回武汉还能歇一歇</div>
+                    </div>
+                    <div class="slot main">
+                      <div class="slot-h"><span class="sico n"><i data-ic="sun"></i></span><span class="sname">午间</span><span class="srange">12:00–17:59</span><span class="tag solid-amber">⭐ 推荐</span></div>
+                      <div class="slot-r1"><span class="strain">T310</span><span class="sprice">¥415<small>/人</small></span></div>
+                      <div class="sroute">西安北 <i data-ic="arrow-right"></i> 汉口</div>
+                      <div class="swhen"><b>12:09</b> → <b>16:19</b> · 4h10m</div>
+                      <div class="sseat">二等座 · 余票 <b>有</b></div>
+                      <div class="sreason">睡到自然醒，票价更低，傍晚到武汉</div>
+                    </div>
+                    <div class="slot empty">
+                      <div class="slot-h"><span class="sico e"><i data-ic="compass"></i></span><span class="sname">晚间</span><span class="srange">18:00 后</span><span class="tag" style="background:#F1F5F4;color:#7C8F8B;border:1px solid #DCE6E4">无合适</span></div>
+                      <div class="et"><i data-ic="info"></i>暂无合适车次</div>
+                      <div class="ep">已按「不坐夜车」偏好过滤跨夜车次，不硬凑候选。</div>
+                      <span class="echip"><i data-ic="replay"></i>放宽偏好，重新筛选晚间车次</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="t-foot">
+                  <span class="src"><i data-ic="shield"></i>来源：12306 官网 · 查询于 2026-12-24 16:40 · 示例数据，以官方实时为准</span>
+                  <span class="pickhint"><i data-ic="message"></i>回复车次号选择，如「<span class="kbd">去 G835</span>、<span class="kbd">返 T310</span>」</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v1-foot">
+          <div class="composer">
+            <span class="ph">回复：去 G835，返 T310 ／ 按推荐 ／ 回到天气…</span>
+            <span class="mic"><i data-ic="mic"></i></span>
+            <span class="send"><i data-ic="send"></i>发送</span>
+          </div>
+          <div class="hint">票务信息来自 12306 实时查询，以官方页面为准；小助手不代订票、不代付款</div>
+        </div>
+      </section>
+
+      <!-- ============ rail ============ -->
+      <aside class="rail v1-rail">
+        <div class="rcard">
+          <div class="rcard-h"><span class="ric"><i data-ic="clock"></i></span>分组规则尺 <small>按出发时间分桶</small></div>
+          <div class="ruler">
+            <div class="ruler-bar">
+              <i style="width:25%;background:#E8EEED"></i>
+              <i style="width:25%;background:linear-gradient(90deg,#FDE3B5,#F8C877)"></i>
+              <i style="width:25%;background:linear-gradient(90deg,#F8C48C,#F3A35C)"></i>
+              <i style="width:25%;background:linear-gradient(90deg,#C9C0F5,#A99BEA)"></i>
+            </div>
+            <div class="ruler-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+          </div>
+          <div class="slots-rule">
+            <div class="sr"><span class="sico m"><i data-ic="sun"></i></span><div><div class="sr-l">早班 <span>06:00–11:59</span></div><p>上午出发，适合想早点到、把下午留给景点</p></div></div>
+            <div class="sr"><span class="sico n"><i data-ic="sun"></i></span><div><div class="sr-l">午间 <span>12:00–17:59</span></div><p>不用早起，午后或傍晚到达</p></div></div>
+            <div class="sr"><span class="sico e"><i data-ic="compass"></i></span><div><div class="sr-l">晚间 <span>18:00 后</span></div><p>下班后出发；选了「不坐夜车」则过滤跨夜车次</p></div></div>
+          </div>
+        </div>
+
+        <div class="rcard amber">
+          <div class="rcard-h"><span class="ric"><i data-ic="sliders"></i></span>为什么这样排 <small>贴合订票心智</small></div>
+          <div class="cmp before">
+            <div class="cl"><i data-ic="x"></i>排序前 · 车次混排</div>
+            <s>G857 13:10 · G835 10:01 · G861 18:25 · T310 12:09 …</s> 要逐条看时刻再比较
+          </div>
+          <div class="cmp after">
+            <div class="cl"><i data-ic="check-circle"></i>排序后 · 先选时段，再看车次</div>
+            早 → 中 → 晚 三格并排，每组 1 个候选 + ⭐推荐理由，3 秒做决定
+          </div>
+        </div>
+
+        <div class="rcard">
+          <div class="rcard-h"><span class="ric"><i data-ic="shield"></i></span>边界没有丢 <small>和 PRD v0.3 / v0.4 对齐</small></div>
+          <div class="bounds">
+            <div class="bd"><i data-ic="check-circle"></i><span><b>每组 1 个候选：</b>有合适车次就选；没有就写「暂无」，不硬凑</span></div>
+            <div class="bd"><i data-ic="check-circle"></i><span><b>⭐推荐落在对应时段里：</b>理由说清（最快 / 最省 / 时间最合适）</span></div>
+            <div class="bd"><i data-ic="check-circle"></i><span><b>查不到仍走降级：</b>不报具体车次票价，移入【需要自行核验的实时信息】</span></div>
+          </div>
+        </div>
+
+        <div class="rcard ink" style="padding:11px 15px">
+          <div style="display:flex;gap:9px;align-items:flex-start">
+            <span class="ric" style="width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#FCD34D;display:inline-flex;align-items:center;justify-content:center;flex:none"><i data-ic="spark" style="width:14px;height:14px"></i></span>
+            <div style="font-size:11.8px;line-height:1.55;color:rgba(255,255,255,.82)"><b style="color:#fff;font-weight:800">洞察：</b>用户订票时先想「几点走」，再比较车次。按出发时段分组，比按车次号或价格排序更贴近真实决策顺序。</div>
+          </div>
+        </div>
+
+        <div class="rcard teal" style="padding:10px 15px;display:flex;gap:9px;align-items:flex-start">
+          <span class="ric" style="width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid #C9E6E0;color:var(--teal-700);display:inline-flex;align-items:center;justify-content:center;flex:none"><i data-ic="arrow-right" style="width:14px;height:14px"></i></span>
+          <div style="font-size:11.8px;line-height:1.55;color:var(--ink3)"><b style="color:var(--teal-900);font-weight:800">选完之后：</b>去 / 返程都选定 → 进入 <b style="color:var(--teal-900);font-weight:800">④ 住宿方案</b>（2–3 个区域 + 档位 + 参考价位）；首尾日行程按已选车次的时刻来排。</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="logic-strip">
+      <span class="logic-label"><i data-ic="route"></i>设计逻辑</span>
+      <div class="logic-flow">
+        <span class="logic-step"><b>1</b><em>12306 实时结果</em></span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>2</b><em>按出发时间分桶</em>早 / 午间 / 晚间</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>3</b><em>每桶 1 个候选</em>+ ⭐推荐理由</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>4</b><em>去程 / 返程同一套规则</em>无合适写「暂无」</span>
+      </div>
+      <div class="logic-tail">核心转变：<b>车次混排 → 按出发时段决策</b></div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <span>旅游规划小助手 · 版本原型 <b>PRD v0.6 · 车票早 / 中 / 晚分组 → 实际版本：Skill 迭代 + 网页 v1 更新</b> · 2026-12-24</span>
+    <span>原型 06 / 08 · 示例数据非实时</span>
+  </footer>
+</div>
+<script src="../assets/icons.js"></script>
+</body>
+</html>

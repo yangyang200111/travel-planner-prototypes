@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅游规划小助手 · 版本原型图册（PRD v0.1 → v0.7 ｜ 实际产品 Skill → 网页 v2.1）</title>
+<style>
+  :root{
+    --ink:#132B29; --ink2:#35504D; --ink3:#5C7672; --muted:#849B97;
+    --line:#D9E7E3; --line2:#E8F1EE; --paper:#F1F7F5; --card:#fff;
+    --teal-950:#072B28; --teal-900:#0A3A36; --teal-800:#0C4D47; --teal-700:#0E625B;
+    --teal-600:#0F7B72; --teal-500:#12A094; --teal-100:#D5F1EB; --teal-50:#ECF9F6;
+    --amber-700:#B45309; --amber-600:#D97706; --amber-500:#F59E0B; --amber-100:#FDE9C4; --amber-50:#FFF8EC;
+    --violet-600:#6D4AE0; --violet-50:#F4F1FE;
+    --font:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+    --num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+    --shadow:0 22px 50px -24px rgba(8,58,52,.42), 0 2px 6px rgba(8,58,52,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:#F2F7F5;-webkit-font-smoothing:antialiased;line-height:1.6}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:none}
+  .wrap{width:min(1400px,calc(100% - 48px));margin:0 auto}
+  .num{font-family:var(--num)}
+
+  /* top bar */
+  .top{position:sticky;top:0;z-index:50;background:rgba(244,250,248,.86);backdrop-filter:blur(14px);border-bottom:1px solid rgba(15,98,91,.1)}
+  .top-in{height:62px;display:flex;align-items:center;gap:22px}
+  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:900;color:var(--teal-950);white-space:nowrap}
+  .logo{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#FBBF24,#F97316);box-shadow:0 6px 12px -6px rgba(234,88,12,.65)}
+  .logo .ic{width:18px;height:18px}
+  .brand .sl{color:#B5C8C4;font-weight:500}
+  .brand .sub{font-weight:600;color:var(--ink3);font-size:14px}
+  nav.nav{display:flex;gap:4px;margin-left:auto}
+  nav.nav a{text-decoration:none;font-size:13.5px;font-weight:700;color:var(--ink3);padding:7px 12px;border-radius:999px;transition:.15s;white-space:nowrap}
+  nav.nav a:hover{background:#fff;color:var(--teal-700);box-shadow:0 4px 12px -8px rgba(8,58,52,.3)}
+  .top-pill{font-size:12px;font-weight:700;color:var(--teal-700);background:var(--teal-50);border:1px solid #C9E6E0;border-radius:999px;padding:5px 11px;white-space:nowrap}
+  @media(max-width:1100px){nav.nav{display:none}.top-pill{margin-left:auto}}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:54px 0 48px;background:
+    radial-gradient(820px 460px at 88% 0%,rgba(253,196,116,.36),transparent 62%),
+    radial-gradient(700px 480px at 2% 18%,rgba(59,191,171,.2),transparent 62%),
+    linear-gradient(180deg,#F8FCFA 0%,#EEF5F2 100%)}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(12,77,71,.1) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),transparent 78%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),transparent 78%);pointer-events:none}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.04fr .96fr;gap:46px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--teal-700);background:rgba(255,255,255,.7);border:1px solid #CBE6E0;border-radius:999px;padding:5px 12px;margin-bottom:16px}
+  .eyebrow .ic{width:13px;height:13px;color:var(--amber-600)}
+  .hero h1{margin:0;font-size:clamp(32px,3.6vw,50px);line-height:1.16;font-weight:900;letter-spacing:-.01em;color:var(--teal-950)}
+  .hero h1 em{font-style:normal;color:var(--teal-600);position:relative;white-space:nowrap;isolation:isolate}
+  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:9px;border-radius:4px;background:linear-gradient(90deg,rgba(251,191,36,.4),rgba(251,191,36,.12));z-index:-1}
+  .hero p.lead{margin:16px 0 0;font-size:16.5px;line-height:1.75;color:var(--ink2);max-width:640px;font-weight:500}
+  .hero p.lead b{color:var(--teal-800);font-weight:800}
+  .hero p.lead .amb{color:#9A4A06;font-weight:800}
+  .hstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .hstat{display:inline-flex;align-items:baseline;gap:5px;background:rgba(255,255,255,.78);border:1px solid rgba(15,98,91,.14);border-radius:11px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--ink3);box-shadow:0 8px 20px -16px rgba(8,58,52,.35)}
+  .hstat b{font-family:var(--num);font-size:17px;color:var(--teal-800);font-weight:700}
+  .hstat b i{font-style:normal;font-family:var(--font);font-size:11.5px;margin-left:1px}
+  .hstat.hl{background:#FFF9EE;border-color:#F2D8AA}
+  .hstat.hl b{color:#B45309}
+  .hbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:14px;font-weight:800;border-radius:999px;padding:11px 20px;transition:.18s;border:1px solid transparent;cursor:pointer;font-family:var(--font)}
+  .btn .ic{width:15px;height:15px}
+  .btn.primary{background:linear-gradient(135deg,#0F7B72,#0E7490);color:#fff;box-shadow:0 14px 24px -14px rgba(15,123,114,.7)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 18px 28px -14px rgba(15,123,114,.75)}
+  .btn.ghost{background:rgba(255,255,255,.8);color:var(--teal-800);border-color:#CBE5DF}
+  .btn.ghost:hover{background:#fff;transform:translateY(-1px)}
+  .hero-note{margin-top:16px;font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+  .hero-note .ic{width:13px;height:13px;color:var(--teal-500)}
+
+  .stack{position:relative;height:440px}
+  .sh{position:absolute;border-radius:15px;overflow:hidden;border:3px solid #fff;background:#fff;box-shadow:0 28px 54px -24px rgba(8,52,48,.55);cursor:zoom-in;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;z-index:2}
+  .sh img{width:100%;height:auto}
+  .sh::after{content:attr(data-label);position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:800;color:#fff;background:rgba(8,45,42,.84);backdrop-filter:blur(6px);padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .sh.a{width:76%;right:0;top:2%;transform:rotate(2.2deg);z-index:2}
+  .sh.b{width:54%;left:0;bottom:0;transform:rotate(-3.4deg);z-index:3}
+  .sh.c{width:45%;right:3%;bottom:4%;transform:rotate(4deg);z-index:4}
+  .sh:hover{transform:rotate(0) scale(1.04);z-index:8;box-shadow:0 34px 60px -22px rgba(8,52,48,.6)}
+  @media(max-width:1020px){.hero-grid{grid-template-columns:1fr;gap:30px}.stack{height:400px;max-width:680px}}
+
+  /* sections */
+  section.blk{padding:56px 0 8px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+  .sec-head .l{display:flex;align-items:center;gap:12px}
+  .sec-no{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--teal-800),var(--teal-600));color:#fff;font-family:var(--num);font-size:15px;font-weight:700;flex:none;box-shadow:0 8px 16px -8px rgba(15,123,114,.6)}
+  .sec-head h2{margin:0;font-size:clamp(22px,2.3vw,28px);font-weight:900;color:var(--teal-950);line-height:1.2;letter-spacing:.01em}
+  .sec-head .sub{margin:4px 0 0;font-size:14px;color:var(--ink3);font-weight:500}
+  .sec-side{font-size:12.5px;font-weight:700;color:var(--ink3);display:flex;align-items:center;gap:6px;white-space:nowrap;padding-bottom:4px}
+  .sec-side .ic{width:14px;height:14px;color:var(--teal-600)}
+
+  /* overview figure */
+  .ov-fig{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(15,98,91,.14);box-shadow:var(--shadow);cursor:zoom-in;background:#fff}
+  .ov-fig img{width:100%;height:auto;transition:transform .5s}
+  .ov-fig:hover img{transform:scale(1.012)}
+  .ov-cap{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(90deg,#0A3A36,#0C4D47 60%,#0E625B);padding:10px 16px}
+  .ov-cap .ic{width:13px;height:13px;color:#FCD34D}
+  .ov-cap small{margin-left:auto;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.65)}
+  .ov-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .ov-meta span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink3);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .ov-meta i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* two tracks */
+  .tracks{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:980px){.tracks{grid-template-columns:1fr}}
+  .tcard{position:relative;display:flex;flex-direction:column;border-radius:20px;padding:20px 22px 18px;background:#fff;border:1px solid rgba(15,98,91,.13);box-shadow:0 18px 40px -30px rgba(8,58,52,.45);overflow:hidden}
+  .tcard.doc{border-color:#B7DED7;background:linear-gradient(165deg,#F6FCFA 0%,#fff 58%)}
+  .tcard.prod{border-color:#F0D4A2;background:linear-gradient(165deg,#FFFCF5 0%,#fff 58%)}
+  .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+  .tcard.doc::before{background:linear-gradient(180deg,#0F7B72,#3BBFAB)}
+  .tcard.prod::before{background:linear-gradient(180deg,#D97706,#FBBF24)}
+  .t-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tkind{font-size:12px;font-weight:800;color:var(--teal-700);background:var(--teal-50);border:1px solid #C9E6E0;border-radius:999px;padding:2px 10px}
+  .tkind.amber{color:var(--amber-700);background:var(--amber-50);border-color:#F2D9AF}
+  .tcard h3{margin:0 0 5px;font-size:19px;font-weight:900;color:var(--teal-950);line-height:1.35}
+  .tcard>p{margin:0;font-size:13.5px;line-height:1.68;color:var(--ink2);font-weight:500}
+  .tcard>p b{color:var(--teal-900);font-weight:800}
+  .tflow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:13px}
+  .tf{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink2);background:#fff;border:1px solid #CFE6E0;border-radius:9px;padding:5px 9px;white-space:nowrap}
+  .tf b{font-family:var(--num),var(--font);font-weight:700;color:var(--teal-700)}
+  .tf.plus{border-style:dashed}
+  .tflow .ar{color:#A9BFBB;font-weight:800;font-size:12px}
+  .tprod-list{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+  .tp{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.8);border:1px solid #EFE1CA;border-radius:11px;padding:8px 10px}
+  .tp-name{flex:none;min-width:74px;text-align:center;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0C4D47,#0F7B72);border-radius:7px;padding:3px 8px;white-space:nowrap}
+  .tp-name.web{background:linear-gradient(135deg,#B45309,#F59E0B)}
+  .tp-name.hot{background:linear-gradient(135deg,#B45309,#F59E0B);box-shadow:0 0 0 2px #FDE7C4}
+  .tp div{font-size:12.3px;line-height:1.56;color:var(--ink3);font-weight:500}
+  .tp div b{color:var(--ink);font-weight:800}
+  .twarn{margin-top:auto;display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.72);border:1px dashed #CADFD9;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;color:var(--ink3);font-weight:600}
+  .tflow+.twarn{margin-top:auto}
+  .tdoc{margin-top:8px;display:flex;gap:8px;align-items:flex-start;background:var(--teal-50);border:1px solid #CDE8E2;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;color:var(--teal-800);font-weight:600}
+  .tdoc .ic{width:14px;height:14px;margin-top:3px;flex:none;color:var(--teal-600)}
+  .tdoc b{font-weight:800;color:var(--teal-900)}
+  .tdoc code{font-family:"Cascadia Mono","Consolas",monospace;font-size:11px;background:#fff;border:1px solid #CDE8E2;border-radius:5px;padding:0 5px;color:var(--teal-800)}
+  .twarn.amber{background:#FFF9EE;border-color:#EED4A5;color:#7A4307}
+  .twarn .ic{width:14px;height:14px;margin-top:3px;flex:none;color:var(--teal-600)}
+  .twarn.amber .ic{color:var(--amber-600)}
+  .twarn b{font-weight:800;color:var(--teal-900)}
+  .twarn.amber b{color:#92400E}
+  .tracks-note{margin-top:16px;display:flex;align-items:center;gap:10px;background:linear-gradient(110deg,#0A3A36 0%,#0C4D47 55%,#0E625B 100%);color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 18px 34px -24px rgba(8,58,52,.6);font-size:14px;line-height:1.6;font-weight:600}
+  .tracks-note .ic{width:18px;height:18px;color:#FCD34D;flex:none}
+  .tracks-note b{color:#FCD34D;font-weight:800}
+
+  /* phases */
+  .phase-blk{margin-top:40px}
+  .phase-blk:first-of-type{margin-top:8px}
+  .ph-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .ph-tag{font-family:var(--num);font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--teal-700);border-radius:7px;padding:3px 9px}
+  .ph-bar h3{margin:0;font-size:18px;font-weight:900;color:var(--teal-950)}
+  .ph-bar .d{font-size:13px;color:var(--ink3);font-weight:600}
+  .ph-bar .rng{margin-left:auto;font-family:var(--num),var(--font);font-size:12.5px;font-weight:700;color:var(--ink3);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .ph-bar.hot .ph-tag{background:linear-gradient(135deg,#B45309,#F59E0B)}
+  .ph-bar.hot .rng{background:#FFF9EE;border-color:#F0D4A2;color:#9A4A06}
+  .ph-line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);min-width:20px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .grid.two{grid-template-columns:repeat(2,1fr);gap:22px}
+  @media(max-width:1060px){.grid,.grid.two{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.grid,.grid.two{grid-template-columns:1fr}}
+  .pcard{display:flex;flex-direction:column;background:#fff;border:1px solid rgba(15,98,91,.13);border-radius:20px;overflow:hidden;box-shadow:0 16px 38px -28px rgba(8,58,52,.45);transition:transform .22s,box-shadow .22s;min-width:0}
+  .pcard:hover{transform:translateY(-4px);box-shadow:0 28px 50px -26px rgba(8,58,52,.5)}
+  .pcard.detail{border-color:#F1D6A9;background:linear-gradient(180deg,#FFFDF8,#fff)}
+  .thumb{position:relative;cursor:zoom-in;background:#EAF3EF;border-bottom:1px solid var(--line2);overflow:hidden;aspect-ratio:1600/1120}
+  .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .thumb:hover img{transform:scale(1.025)}
+  .thumb .zh{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(8,45,42,.78);backdrop-filter:blur(6px);border-radius:999px;padding:4px 10px;opacity:0;transform:translateY(-4px);transition:.2s}
+  .thumb .zh .ic{width:12px;height:12px}
+  .pcard:hover .zh{opacity:1;transform:none}
+  .pbody{padding:17px 18px 16px;display:flex;flex-direction:column;flex:1}
+  .pmeta{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+  .pver{font-family:var(--num),var(--font);font-weight:700;font-size:12.5px;letter-spacing:.02em;color:var(--teal-700);background:#fff;border:1.5px solid #8ACDC3;padding:2px 9px 1px;border-radius:7px;white-space:nowrap}
+  .pver.unchanged{border-style:dashed;background:var(--teal-50)}
+  .pprod{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#B45309,#F59E0B);padding:2px 9px 1px;border-radius:7px;white-space:nowrap;box-shadow:0 6px 12px -7px rgba(217,119,6,.55)}
+  .pprod::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;opacity:.92;flex:none}
+  .pprod.none{background:#F3F6F5;color:#7C908C;border:1px dashed #C3D3CF;box-shadow:none;font-weight:700}
+  .pprod.none::before{display:none}
+  .pprod.soft{background:var(--amber-50);color:var(--amber-700);border:1px solid #F2D9AF;box-shadow:none}
+  .pprod.soft::before{background:#D97706}
+  .pno{margin-left:auto;font-family:var(--num);font-size:12px;font-weight:700;color:#A5B9B5;letter-spacing:.05em;white-space:nowrap}
+  .pcard h3{margin:0;font-size:19px;font-weight:900;color:var(--teal-950);line-height:1.3}
+  .pess{margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink2);font-weight:500}
+  .pess b{color:var(--teal-900);font-weight:800}
+  .pq{margin-top:11px;font-size:12.5px;line-height:1.6;color:#7A4307;font-weight:600;background:linear-gradient(100deg,#FFFAF1,#FFF6E8);border:1px solid #F3DAB0;border-left:3px solid #F59E0B;border-radius:0 10px 10px 0;padding:8px 11px}
+  .ptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .ptags span{font-size:11.5px;font-weight:700;color:var(--teal-700);background:var(--teal-50);border:1px solid #CDE8E2;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .pcard.detail .ptags span{color:#9A4A06;background:var(--amber-50);border-color:#F2D9AF}
+  .pacts{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px}
+  .pacts button,.pacts a{display:inline-flex;align-items:center;gap:5px;font-family:var(--font);font-size:12.5px;font-weight:800;border-radius:9px;padding:7px 12px;cursor:pointer;text-decoration:none;border:1px solid transparent;transition:.15s}
+  .pacts button{background:linear-gradient(135deg,var(--teal-700),var(--teal-500));color:#fff;box-shadow:0 8px 16px -10px rgba(15,123,114,.6)}
+  .pacts button:hover{filter:brightness(1.06)}
+  .pacts a{background:#fff;border-color:#CFE3DE;color:var(--teal-800)}
+  .pacts a:hover{background:var(--teal-50)}
+  .pacts .ic{width:13px;height:13px}
+  .pcard.detail .pacts button{background:linear-gradient(135deg,#C2600B,#F09A1E);box-shadow:0 8px 16px -10px rgba(217,119,6,.6)}
+
+  /* matrix */
+  .tbl-wrap{background:#fff;border:1px solid rgba(15,98,91,.13);border-radius:20px;overflow:hidden;box-shadow:0 16px 38px -30px rgba(8,58,52,.45);overflow-x:auto}
+  table.mx{width:100%;border-collapse:collapse;min-width:960px;font-size:13px}
+  table.mx th{text-align:left;font-size:12px;letter-spacing:.05em;font-weight:800;color:var(--teal-700);background:#F4FAF8;padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.mx th.th-doc{color:var(--teal-700)}
+  table.mx th.th-prod{color:var(--amber-700)}
+  table.mx td{padding:12px 12px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.6;color:var(--ink2)}
+  table.mx tr:last-child td{border-bottom:none}
+  table.mx tr:hover td{background:#FAFDFC}
+  table.mx td.v{white-space:nowrap}
+  .mxdoc{font-family:var(--num),var(--font);font-weight:700;font-size:12px;color:var(--teal-700);background:#fff;border:1.4px solid #9AD2C8;border-radius:6px;padding:1px 7px;display:inline-block;white-space:nowrap}
+  .mxdoc.unchanged{border-style:dashed;background:var(--teal-50)}
+  .mxreal{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#B45309,#F59E0B)}
+  .mxreal::before{content:"";width:4px;height:4px;border-radius:50%;background:#fff;opacity:.9}
+  .mxreal.none{background:#F3F6F5;color:#7C908C;border:1px dashed #C3D3CF;font-weight:700}
+  .mxreal.none::before{display:none}
+  .mxdoc+.mxdoc{margin-top:4px}
+  table.mx td b{color:var(--teal-900);font-weight:800}
+  table.mx td.q{color:#8A5A14;font-weight:600}
+  .mx-proto{display:flex;gap:5px;flex-wrap:wrap}
+  .mx-proto button,.mx-proto a{font-family:var(--font);font-size:11.5px;font-weight:800;border-radius:7px;padding:3px 8px;cursor:pointer;text-decoration:none;border:1px solid #CFE3DE;background:#fff;color:var(--teal-700);white-space:nowrap}
+  .mx-proto button:hover,.mx-proto a:hover{background:var(--teal-50)}
+
+  /* system */
+  .sys-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:1060px){.sys-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.sys-grid{grid-template-columns:1fr}}
+  .scard{background:#fff;border:1px solid rgba(15,98,91,.13);border-radius:18px;padding:18px 19px;box-shadow:0 16px 38px -30px rgba(8,58,52,.4)}
+  .scard h4{margin:0 0 4px;font-size:15.5px;font-weight:900;color:var(--teal-950);display:flex;align-items:center;gap:8px}
+  .scard h4 .sic{width:27px;height:27px;border-radius:8px;background:var(--teal-50);border:1px solid #C9E8E2;color:var(--teal-700);display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .scard h4 .sic .ic{width:14px;height:14px}
+  .scard p.sd{margin:0 0 12px;font-size:12.5px;color:var(--ink3);line-height:1.6}
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sw{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+  .sw i{display:block;height:38px}
+  .sw span{display:block;padding:6px 8px;font-size:11px;font-weight:700;color:var(--ink2);line-height:1.35}
+  .sw span code{display:block;font-family:var(--num);font-size:10.5px;color:var(--muted);font-weight:600}
+  .type-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line2)}
+  .type-row:last-child{border-bottom:none}
+  .type-row .tl{font-size:12px;font-weight:700;color:var(--ink3);white-space:nowrap}
+  .type-row .tr{font-size:12px;color:var(--ink2);font-weight:600;text-align:right}
+  .type-demo{font-size:26px;font-weight:900;color:var(--teal-950);line-height:1.3;margin-bottom:4px}
+  .type-demo small{font-family:var(--num);font-size:22px;font-weight:700;color:var(--amber-600);margin-left:6px}
+  .tok-list{display:flex;flex-direction:column;gap:8px}
+  .tok{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+  .tok .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+  .tok .docbox{width:16px;height:11px;border-radius:3px;border:1.5px solid #0F7B72;background:#fff;margin-top:3px;flex:none}
+  .tok .prodbox{width:16px;height:11px;border-radius:3px;background:linear-gradient(135deg,#B45309,#F59E0B);margin-top:3px;flex:none}
+  .tok b{color:var(--teal-900);font-weight:800}
+  .files{font-family:"Cascadia Mono","Consolas","Microsoft YaHei",monospace;font-size:11.5px;line-height:1.72;background:#F6FAF9;border:1px solid #DCEAE6;border-radius:12px;padding:10px 12px;color:var(--ink2);white-space:pre;overflow-x:auto}
+  .files b{color:var(--teal-700);font-weight:700}
+  .files i{font-style:normal;color:var(--muted)}
+  .code{font-family:"Cascadia Mono","Consolas",monospace;font-size:12px;line-height:1.7;background:linear-gradient(135deg,#0A3A36,#0C4D47);color:#D8F3EE;border-radius:12px;padding:11px 13px;overflow-x:auto;white-space:pre;margin:0}
+  .code i{font-style:normal;color:#8FB8B1}
+  .code b{color:#FCD34D;font-weight:600}
+  .note-box{display:flex;gap:9px;align-items:flex-start;background:var(--amber-50);border:1px solid #F2D9AF;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.62;color:#7A4307;font-weight:500}
+  .note-box .ic{width:15px;height:15px;color:var(--amber-600);margin-top:3px}
+  .note-box b{font-weight:800;color:#92400E}
+
+  footer.ft{border-top:1px solid rgba(15,98,91,.1);margin-top:60px;padding:24px 0 30px;background:#EDF4F1}
+  .ft-in{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);font-weight:600}
+  .ft-in b{color:var(--teal-800);font-weight:800}
+
+  /* lightbox */
+  .lb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:26px 72px 28px;background:rgba(5,28,26,.92);backdrop-filter:blur(10px)}
+  .lb.on{display:flex;animation:lbfade .18s ease}
+  @keyframes lbfade{from{opacity:0}to{opacity:1}}
+  .lb-stage{max-width:min(1520px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .lb-imgwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .lb-imgwrap img{max-width:100%;max-height:calc(100vh - 152px);width:auto;height:auto;border-radius:14px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);background:#fff}
+  .lb-bar{flex:none;display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap}
+  .lb-cap{min-width:0;flex:1}
+  .lb-cap .t{font-size:15.5px;font-weight:800;line-height:1.35}
+  .lb-cap .s{font-size:12.5px;color:rgba(255,255,255,.65);margin-top:2px;font-weight:500}
+  .lb-count{font-family:var(--num);font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7);white-space:nowrap}
+  .lb-actions{display:flex;gap:7px;align-items:center}
+  .lb-actions a{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .lb-actions a:hover{background:rgba(255,255,255,.2)}
+  .lb-actions a .ic{width:13px;height:13px}
+  .lb-x{position:absolute;right:20px;top:18px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+  .lb-x:hover{background:rgba(255,255,255,.22)}
+  .lb-x .ic{width:18px;height:18px}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+  .lb-nav:hover{background:rgba(255,255,255,.2)}
+  .lb-nav .ic{width:20px;height:20px}
+  .lb-nav.prev{left:16px}
+  .lb-nav.next{right:16px}
+  @media(max-width:720px){.lb{padding:54px 10px 16px}.lb-nav{width:36px;height:36px}.lb-nav.prev{left:4px}.lb-nav.next{right:4px}.lb-actions{display:none}}
+
+  /* 手机端：扫码后直接打开，优先保证不横向溢出、图册可读 */
+  @media(max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .top-in{height:54px;gap:10px}
+    .brand{font-size:15px;gap:7px;min-width:0}
+    .brand .logo{width:28px;height:28px;border-radius:9px}
+    .brand .sl,.brand .sub{display:none}
+    .top-pill{display:none}
+    .hero{padding:34px 0 30px}
+    .hero p.lead{font-size:15px;line-height:1.7}
+    .hstat{font-size:11.5px;padding:6px 10px}
+    .stack{height:300px}
+    .sh::after{font-size:9.5px;left:6px;bottom:6px;padding:2px 7px}
+    .btn{font-size:13px;padding:10px 16px}
+    section.blk{padding:40px 0 6px}
+    .sec-head{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:16px}
+    .sec-head .l{align-items:flex-start}
+    .sec-head h2{font-size:22px}
+    .sec-head .sub{font-size:12.5px}
+    .sec-side{white-space:normal;padding-bottom:0;font-size:11.5px;line-height:1.5}
+    .ov-cap{flex-wrap:wrap;gap:5px;padding:9px 12px;font-size:11px}
+    .ov-cap small{margin-left:0}
+    .ov-meta span{font-size:11.5px;white-space:normal}
+    .tcard{padding:16px 14px 14px 18px}
+    .tcard h3{font-size:17px}
+    .tcard>p{font-size:12.5px}
+    .tracks-note{padding:12px 13px;font-size:12.5px;align-items:flex-start}
+    .ph-bar{gap:6px}
+    .ph-bar h3{font-size:16px}
+    .ph-bar .d{flex-basis:100%;order:5;font-size:12px}
+    .ph-bar .rng{margin-left:auto}
+    .pbody{padding:14px 14px 13px}
+    .pcard h3{font-size:17px}
+    .pess{font-size:13px}
+    .pacts{flex-wrap:wrap}
+    .type-demo{font-size:22px}
+    .type-demo small{font-size:18px}
+    .note-box{padding:10px 11px;font-size:12px}
+    .ft{margin-top:40px}
+    .ft-in{font-size:11.5px}
+    .lb{padding:56px 8px 12px}
+    .lb-cap .t{font-size:13.5px}
+    .lb-cap .s{font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><span class="logo"><i data-ic="send"></i></span><span>旅游规划小助手</span><span class="sl">/</span><span class="sub">版本原型图册</span></a>
+    <nav class="nav">
+      <a href="#overview">版本总览</a>
+      <a href="#tracks">两条版本线</a>
+      <a href="#versions">版本原型</a>
+      <a href="#matrix">版本矩阵</a>
+      <a href="#system">设计系统</a>
+    </nav>
+    <span class="top-pill">PRD v0.1 → v0.7 ｜ 实际产品 Skill → 网页 v2.1</span>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><i data-ic="sparkles"></i>AI 产品 · 版本原型图册</span>
+      <h1>把 9 次迭代，<br>画成 <em>11 张原型图</em></h1>
+      <p class="lead">需求文档从 <b>PRD v0.1 写到 v0.7</b>，实际产品从 <span class="amb">Skill 规则包</span>走到 <span class="amb">网页 v1 → v2 → v2.1</span>。两条版本线分开标注，每个迭代节点一张高保真原型板——<b>触发原话、版本归属、界面原型、设计逻辑</b>，一页说清。</p>
+      <div class="hstats">
+        <span class="hstat hl"><b>2<i>条</i></b>版本线（PRD 文档 / 实际产品）</span>
+        <span class="hstat"><b>9<i>个</i></b>迭代节点</span>
+        <span class="hstat"><b>8<i>张</i></b>版本主版面</span>
+        <span class="hstat"><b>2<i>张</i></b>细节放大</span>
+      </div>
+      <div class="hbtns">
+        <a class="btn primary" href="#tracks"><i data-ic="layers"></i>先分清两条版本线</a>
+        <a class="btn ghost" href="#overview"><i data-ic="map"></i>看版本总览</a>
+      </div>
+      <div class="hero-note"><i data-ic="info"></i>点击任意图片可放大查看 · 支持 ← → 切换 · Esc 关闭</div>
+    </div>
+
+    <div class="stack">
+      <div class="sh a" data-open="web21" data-label="网页 v2.1 · 实测修复"><img src="web/08-web-v2.1.webp" alt="网页 v2.1 原型"></div>
+      <div class="sh b" data-open="prd07" data-label="PRD v0.7 · 网页 v2 双栏"><img src="web/07-prd-v0.7-web-v2.webp" alt="网页 v2 原型"></div>
+      <div class="sh c" data-open="prd05" data-label="PRD v0.5 · 网页 v1 上线"><img src="web/05-prd-v0.5-web-v1.webp" alt="网页 v1 原型"></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- ================= overview ================= -->
+  <section class="blk" id="overview">
+    <div class="sec-head">
+      <div class="l"><span class="sec-no">00</span><div><h2>版本总览</h2><p class="sub">一张图看懂两条版本线：PRD 文档 v0.1 → v0.7，实际产品 Skill → 网页 v2.1</p></div></div>
+      <div class="sec-side"><i data-ic="zoom-in"></i>点击看原图</div>
+    </div>
+    <div class="ov-fig" data-lb data-key="ov" data-src="png/00-overview.png" data-title="版本原型总览 · PRD 文档 v0.1 → v0.7 ｜ 实际产品 Skill → 网页 v2.1" data-sub="9 个迭代节点 · 两条版本线 · 五个阶段原则 · 实测证据" data-href="screens/00-overview.html">
+      <img src="web/00-overview.webp" alt="版本原型总览">
+      <div class="ov-cap"><i data-ic="sparkles"></i><span>00 总览 · 青绿描边＝PRD 文档版本；琥珀实心＝实际产品版本</span><small>点击看 2× 原图</small></div>
+    </div>
+    <div class="ov-meta">
+      <span><i style="background:#0F7B72"></i>定义期：PRD v0.1–v0.2 仅文档未实现，PRD v0.3 落地 Skill</span>
+      <span><i style="background:#D97706"></i>规则落地：PRD v0.4–v0.6，Skill 连续迭代 + 网页 v1 上线 / 更新</span>
+      <span><i style="background:#6D4AE0"></i>体验升级：PRD v0.7 上线网页 v2；网页 v2.1 实测修复（PRD 未变）</span>
+    </div>
+  </section>
+
+  <!-- ================= two tracks ================= -->
+  <section class="blk" id="tracks">
+    <div class="sec-head">
+      <div class="l"><span class="sec-no">01</span><div><h2>先分清两条版本线</h2><p class="sub">PRD v0.x 是需求文档版本；Skill、网页 v1 / v2 / v2.1 才是实际产品版本</p></div></div>
+      <div class="sec-side"><i data-ic="layers"></i>青绿描边＝PRD 文档 · 琥珀实心＝实际产品</div>
+    </div>
+
+    <div class="tracks">
+      <div class="tcard doc">
+        <div class="t-head"><span class="pver">PRD v0.1 → v0.7</span><span class="tkind">需求文档线</span></div>
+        <h3>PRD 记录「应该做成什么样」</h3>
+        <p>需求文档的版本号，只表示需求与规则改到了哪一版。<b>不等于产品版本</b>，也不代表已经实现。</p>
+        <div class="tflow">
+          <span class="tf"><b>PRD v0.1</b>初稿</span><span class="ar">→</span>
+          <span class="tf"><b>v0.2</b>提醒 + 语音</span><span class="ar">→</span>
+          <span class="tf"><b>v0.3</b>边界规则</span><span class="ar">→</span>
+          <span class="tf"><b>v0.4</b>分步确认 + 多方案</span><span class="ar">→</span>
+          <span class="tf plus"><b>v0.4+</b>单项直答</span><span class="ar">→</span>
+          <span class="tf"><b>v0.5</b>穿衣建议</span><span class="ar">→</span>
+          <span class="tf"><b>v0.6</b>早中晚分组</span><span class="ar">→</span>
+          <span class="tf"><b>v0.7</b>双栏工作台</span>
+        </div>
+        <div class="twarn"><i data-ic="info"></i><div><b>注意：</b>PRD v0.1–v0.2 只写文档，<b>没有实现任何产品</b>；v0.4+ 是 PRD v0.4 的补充迭代，不是独立文档版本号；<b>网页 v2.1 没有对应的新 PRD</b>，PRD 停在 v0.7。</div></div>
+        <div class="tdoc"><i data-ic="file"></i><div><b>文档在哪：</b><code>travel-planner/PRD.md</code>（当前 v0.7）<code>travel-planner/ITERATIONS.md</code>（逐版变更记录）</div></div>
+      </div>
+
+      <div class="tcard prod">
+        <div class="t-head"><span class="pprod">Skill → 网页 v1 → v2 → v2.1</span><span class="tkind amber">实际产品线</span></div>
+        <h3>实际产品：用户真正能用的版本</h3>
+        <p><b>Skill</b> 是 Claude Code 规则包，没有单独版本号，随 PRD 迭代；<b>网页</b> 有 v1 / v2 / v2.1 三个可运行版本。</p>
+        <div class="tprod-list">
+          <div class="tp"><span class="tp-name">Skill</span><div><b>Claude Code 规则包（无独立版本号）</b>：PRD v0.3 首发 → PRD v0.4 分步确认 / 多方案 / 查询脚本 → PRD v0.4+ 单项直答 → PRD v0.5 穿衣建议 → PRD v0.6 早中晚分组</div></div>
+          <div class="tp"><span class="tp-name web">网页 v1</span><div><b>单页聊天 + 语音（端口 8765）</b>：PRD v0.5 上线，PRD v0.6 更新；一直保留，未下线</div></div>
+          <div class="tp"><span class="tp-name web">网页 v2</span><div><b>双栏工作台（端口 8766）</b>：PRD v0.7 的直接产出——左行程卡 / 右地图 / 可回退步骤条 / 候选卡片 / 局部替换</div></div>
+          <div class="tp"><span class="tp-name hot">网页 v2.1</span><div><b>网页 v2 的实测修复版</b>：只在网页上修可用性（下一步条、地图缩放防拥挤、2px 路线）；<b>PRD 仍为 v0.7</b></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tracks-note"><i data-ic="zap"></i><div><b>一句话记住：</b>v0.x 是 PRD 文档版本；Skill 和网页 v1 / v2 / v2.1 才是实际产品版本。网页 v2.1 不是「PRD v2.1」，它对应的文档仍然是 PRD v0.7。</div></div>
+  </section>
+
+  <!-- ================= version prototypes ================= -->
+  <section class="blk" id="versions" style="padding-bottom:0">
+    <div class="sec-head">
+      <div class="l"><span class="sec-no">02</span><div><h2>每个迭代节点一张原型</h2><p class="sub">每张卡片同时标注 PRD 文档版本与实际产品版本；点击缩略图看高清大图</p></div></div>
+      <div class="sec-side"><i data-ic="layers"></i>共 10 张版本原型（8 主版面 + 2 细节）</div>
+    </div>
+
+    <!-- phase 1 -->
+    <div class="phase-blk" id="phase1">
+      <div class="ph-bar"><span class="ph-tag">PHASE 01</span><h3>定义期 · 把需求想清楚</h3><span class="ph-line"></span><span class="d">PRD v0.1–v0.2 只写文档；PRD v0.3 定完规则才落地 Skill</span><span class="rng">PRD v0.1 → v0.3</span></div>
+      <div class="grid">
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd01" data-src="png/01-prd-v0.1.png" data-title="PRD v0.1 · 先问清楚，再给方案（仅文档，未实现）" data-sub="PRD 文档 v0.1 · 一次性需求补全 · 8 项能力 · 信息两区" data-href="screens/01-prd-v0.1.html"><img src="web/01-prd-v0.1.webp" alt="PRD v0.1 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.1</span><span class="pprod none">未实现 · 仅文档</span><span class="pno">01</span></div>
+            <h3>先问清楚，再给方案</h3>
+            <p class="pess">用户只说了「想去西安」——把缺失的 6 项关键信息一次列全，每项带示例，不拼半成品方案。本版<b>只写 PRD 文档</b>，没有实际产品。</p>
+            <div class="pq">「先写出一个 prd 需求文档，先不要做」</div>
+            <div class="ptags"><span>仅文档</span><span>8 项能力</span><span>一次性集中反问</span><span>信息两区</span></div>
+            <div class="pacts"><button data-open="prd01"><i data-ic="zoom-in"></i>看大图</button><a href="screens/01-prd-v0.1.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd02" data-src="png/02-prd-v0.2.png" data-title="PRD v0.2 · 不只报天气，更要提醒你添衣（仅文档，未实现）" data-sub="PRD 文档 v0.2 · 贴心提醒 + 语音模块" data-href="screens/02-prd-v0.2.html"><img src="web/02-prd-v0.2.webp" alt="PRD v0.2 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.2</span><span class="pprod none">未实现 · 仅文档</span><span class="pno">02</span></div>
+            <h3>不只报天气，更要提醒你添衣</h3>
+            <p class="pess">数据之后补一句「像朋友说的话」，并新增语音模块——文字还是语音由用户自己选。PRD v0.2 是文档增补，<b>仍未实现</b>。</p>
+            <div class="pq">「天气比较冷时可以说注意添衣保暖…新增语音模块，能自己选择文字或语音输出」</div>
+            <div class="ptags"><span>仅文档</span><span>贴心提醒话术</span><span>语音模块</span><span>要点摘要</span><span>可停 / 可重播</span></div>
+            <div class="pacts"><button data-open="prd02"><i data-ic="zoom-in"></i>看大图</button><a href="screens/02-prd-v0.2.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd03" data-src="png/03-prd-v0.3-skill.png" data-title="PRD v0.3 · 边界规则 → 实际版本：Skill 首发" data-sub="PRD 文档 v0.3 · 三区输出 · 查询失败降级 · 18 条验收用例" data-href="screens/03-prd-v0.3-skill.html"><img src="web/03-prd-v0.3-skill.webp" alt="PRD v0.3 → Skill 首发 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.3</span><span class="pprod">Skill 首发</span><span class="pno">03</span></div>
+            <h3>把「不能编造」变成规则</h3>
+            <p class="pess">输出三区、来源与查询时间、假设显式化、查询失败降级——先定标准与 18 条验收用例，并在本版<b>首次落地 Skill</b>（首个实际产品版本）。</p>
+            <div class="pq">「你是一名专业的产品经理…所有需求全收」</div>
+            <div class="ptags"><span>三区输出</span><span>防幻觉四道闸</span><span>18 条验收用例</span><span>Skill 首发</span></div>
+            <div class="pacts"><button data-open="prd03"><i data-ic="zoom-in"></i>看大图</button><a href="screens/03-prd-v0.3-skill.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- phase 2 -->
+    <div class="phase-blk" id="phase2">
+      <div class="ph-bar"><span class="ph-tag">PHASE 02</span><h3>规则落地 · 跑通真实链路</h3><span class="ph-line"></span><span class="d">PRD 持续迭代规则；实际产品在 Skill 上连续迭代，PRD v0.5 起新增网页 v1</span><span class="rng">PRD v0.4 → v0.6</span></div>
+      <div class="grid">
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd04" data-src="png/04-prd-v0.4-skill.png" data-title="PRD v0.4（含 v0.4+）· 分步确认 + 多方案 → 实际版本：Skill 迭代" data-sub="6 步分步确认 · 可回退 · 车票 / 住宿多方案 · 语音自动读法 · 单项直答" data-href="screens/04-prd-v0.4-skill.html"><img src="web/04-prd-v0.4-skill.webp" alt="PRD v0.4 → Skill 迭代 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.4</span><span class="pver unchanged">PRD v0.4+</span><span class="pprod">Skill 迭代</span><span class="pno">04</span></div>
+            <h3>一个模块一个模块来</h3>
+            <p class="pess">6 步确认、任一步可回退；去 / 返程各 3 个方案 + ⭐推荐理由；查询脚本化；语音自动读法；PRD v0.4+ 补上单项直答——<b>全部落进 Skill 迭代</b>。</p>
+            <div class="pq">「一次性给这么多信息用户会很烦，一个模块一个模块给用户确认，用户也可以返回之前的某个模块修改」</div>
+            <div class="ptags"><span>6 步确认</span><span>可回退</span><span>多方案</span><span>自动读法</span><span>单项直答</span><span>Skill 迭代</span></div>
+            <div class="pacts"><button data-open="prd04"><i data-ic="zoom-in"></i>看大图</button><a href="screens/04-prd-v0.4-skill.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd05" data-src="png/05-prd-v0.5-web-v1.png" data-title="PRD v0.5 · 查完天气，顺手告诉你该穿什么 → 实际版本：Skill 迭代 + 网页 v1 上线" data-sub="2–4 条穿衣 / 携带建议 · 单页聊天网页 v1 上线（端口 8765）" data-href="screens/05-prd-v0.5-web-v1.html"><img src="web/05-prd-v0.5-web-v1.webp" alt="PRD v0.5 · 网页 v1 上线 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.5</span><span class="pprod">Skill 迭代 + 网页 v1 上线</span><span class="pno">05</span></div>
+            <h3>查完天气，告诉你该穿什么</h3>
+            <p class="pess">按气温 / 温差 / 降水 / 风生成 2–4 条具体穿衣携带建议；实际产品同步更新 Skill，并<b>首次上线网页 v1</b>：单页聊天 + 语音 + 历史（端口 8765）。</p>
+            <div class="pq">「查询完天气后可以给我几条建议，如带的衣服」</div>
+            <div class="ptags"><span>穿衣建议</span><span>分档规则</span><span>单项直答</span><span>Skill 迭代</span><span>网页 v1 上线</span></div>
+            <div class="pacts"><button data-open="prd05"><i data-ic="zoom-in"></i>看大图</button><a href="screens/05-prd-v0.5-web-v1.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd06" data-src="png/06-prd-v0.6-web-v1.png" data-title="PRD v0.6 · 车票按「早 / 中 / 晚」分组 → 实际版本：Skill 迭代 + 网页 v1 更新" data-sub="去返程统一按出发时间分三组，每组 1 个候选" data-href="screens/06-prd-v0.6-web-v1.html"><img src="web/06-prd-v0.6-web-v1.webp" alt="PRD v0.6 · 网页 v1 更新 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.6</span><span class="pprod">Skill 迭代 + 网页 v1 更新</span><span class="pno">06</span></div>
+            <h3>车票按早 / 中 / 晚分组</h3>
+            <p class="pess">去程、返程统一按出发时间分三组，每组 1 个候选 + ⭐推荐理由；无合适车次就明确写「暂无」，不硬凑。<b>Skill 与网页 v1 同步更新</b>。</p>
+            <div class="pq">「交通方案给的时候可以按照早中晚启程时间排一下序」</div>
+            <div class="ptags"><span>早 / 午间 / 晚间</span><span>每组 1 候选</span><span>暂无态</span><span>网页 v1 更新</span></div>
+            <div class="pacts"><button data-open="prd06"><i data-ic="zoom-in"></i>看大图</button><a href="screens/06-prd-v0.6-web-v1.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- phase 3 -->
+    <div class="phase-blk" id="phase3">
+      <div class="ph-bar hot"><span class="ph-tag">PHASE 03</span><h3>体验升级 · 网页 v2 → 网页 v2.1</h3><span class="ph-line"></span><span class="d">PRD v0.7 的直接产出是网页 v2；网页 v2.1 是实测修复版，PRD 文档不再改版</span><span class="rng">PRD v0.7 → 网页 v2.1</span></div>
+      <div class="grid two">
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="prd07" data-src="png/07-prd-v0.7-web-v2.png" data-title="PRD v0.7 · 双栏工作台 → 实际版本：网页 v2 上线" data-sub="左：对话 / 分天行程卡；右：行程地图；局部替换 + 可回退步骤条" data-href="screens/07-prd-v0.7-web-v2.html"><img src="web/07-prd-v0.7-web-v2.webp" alt="PRD v0.7 → 网页 v2 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.7</span><span class="pprod">网页 v2 上线</span><span class="pno">07 · 主版面</span></div>
+            <h3>网页 v2 · 双栏工作台：左边看行程，右边看地图</h3>
+            <p class="pess">6 步步骤条可点击回退；分天行程卡依次列出三餐 / 景点 / 住宿 / 交通耗时 / 雨天备选；景点「替换」只改当天；右侧 SVG 地图按天配色、编号点位。<b>PRD v0.7 的直接产出是网页 v2</b>（端口 8766）。</p>
+            <div class="pq">「左栏放聊天和分天行程卡，右栏放地图，顶部加上步骤条，把进度条做成可以点击回退的进度条，候选卡片和局部替换，ai 生成时展示过程反馈」</div>
+            <div class="ptags"><span>双栏工作台</span><span>6 步可回退步骤条</span><span>分天行程卡</span><span>局部替换</span><span>网页 v2 上线</span></div>
+            <div class="pacts"><button data-open="prd07"><i data-ic="zoom-in"></i>看大图</button><a href="screens/07-prd-v0.7-web-v2.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard detail">
+          <div class="thumb" data-lb data-key="webv2a" data-src="png/07b-web-v2-details.png" data-title="网页 v2 · 细节 A：选得更快、等得明白、改得回来" data-sub="配套 PRD v0.7 · 候选卡片 · SSE 过程反馈 + 骨架屏 · 步骤条点击回退" data-href="screens/07b-web-v2-details.html"><img src="web/07b-web-v2-details.webp" alt="网页 v2 细节 A 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver">PRD v0.7</span><span class="pprod soft">网页 v2 · 细节 A</span><span class="pno">07b · 细节放大</span></div>
+            <h3>选得更快 · 等得明白 · 改得回来</h3>
+            <p class="pess"><b>网页 v2</b> 对话侧三处体验升级放大：候选卡片「选这班」一点即选；SSE 状态气泡 + 行程骨架屏让 15–40 秒等待可感知；步骤条点击回退并预览下游影响。</p>
+            <div class="pq">「候选卡片和局部替换，ai 生成时展示过程反馈」「把进度条做成可以点击回退的进度条」</div>
+            <div class="ptags"><span>候选卡片</span><span>SSE 状态气泡</span><span>行程骨架屏</span><span>回退确认</span><span>下游影响预览</span></div>
+            <div class="pacts"><button data-open="webv2a"><i data-ic="zoom-in"></i>看大图</button><a href="screens/07b-web-v2-details.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb" data-lb data-key="web21" data-src="png/08-web-v2.1.png" data-title="网页 v2.1 · 实测修复版（PRD 仍为 v0.7）" data-sub="下一步确认条 · 地图缩放防拥挤 · 路线 2px · 只改网页，PRD 未改版" data-href="screens/08-web-v2.1.html"><img src="web/08-web-v2.1.webp" alt="网页 v2.1 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver unchanged">PRD v0.7 · 未变</span><span class="pprod">网页 v2.1</span><span class="pno">08 · 主版面</span></div>
+            <h3>网页 v2.1：从「能看」到「好用」</h3>
+            <p class="pess">在网页 v2 上按实测反馈修复，<b>没有新 PRD 版本（PRD 仍为 v0.7）</b>：左栏底部新增「下一步」确认条；地图支持缩放 / 平移，标记恒定大小、相近点位自动推开 ≥ 30px、标签避让；路线改为 2px 细线。</p>
+            <div class="pq">「返程也要这种卡片选择方式」「行程出来后没有确认键，怎么进入预算/清单界面」「地图不能放大以及缩放」「线可以不用这么粗的」</div>
+            <div class="ptags"><span>PRD 未改版</span><span>下一步确认条</span><span>地图缩放 / 平移</span><span>点位防拥挤</span><span>2px 路线</span></div>
+            <div class="pacts"><button data-open="web21"><i data-ic="zoom-in"></i>看大图</button><a href="screens/08-web-v2.1.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+
+        <article class="pcard detail">
+          <div class="thumb" data-lb data-key="web21b" data-src="png/08b-web-v2.1-transport.png" data-title="网页 v2.1 · 细节 B：去程、返程卡片都要在，地图放大也不挤" data-sub="PRD 仍为 v0.7 · 双方向卡片必出（三层保障）· 地图 1.45× 防拥挤" data-href="screens/08b-web-v2.1-transport.html"><img src="web/08b-web-v2.1-transport.webp" alt="网页 v2.1 细节 B 原型" loading="lazy"><span class="zh"><i data-ic="zoom-in"></i>看大图</span></div>
+          <div class="pbody">
+            <div class="pmeta"><span class="pver unchanged">PRD v0.7 · 未变</span><span class="pprod soft">网页 v2.1 · 细节 B</span><span class="pno">08b · 细节放大</span></div>
+            <h3>去程、返程卡片都要在，地图放大也不挤</h3>
+            <p class="pess"><b>网页 v2.1</b> 的 ③ 交通步骤特写：双方向候选卡片与选中高亮、兜底按钮、合计 ¥1,686、「下一步：住宿方案」确认条；右侧地图放大 1.45× 只看 D2，大雁塔与大唐不夜城不再叠在一起。</p>
+            <div class="pq">「返程也要这种卡片选择方式」「放大要把挤在一块的路程散开」</div>
+            <div class="ptags"><span>双方向卡片</span><span>三层保障 + 兜底</span><span>选中高亮</span><span>1.45× 放大</span><span>下一步：住宿</span></div>
+            <div class="pacts"><button data-open="web21b"><i data-ic="zoom-in"></i>看大图</button><a href="screens/08b-web-v2.1-transport.html" target="_blank"><i data-ic="arrow-up-right"></i>独立原型页</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= matrix ================= -->
+  <section class="blk" id="matrix">
+    <div class="sec-head">
+      <div class="l"><span class="sec-no">03</span><div><h2>版本矩阵：文档版本 vs 实际产品版本</h2><p class="sub">同一个迭代节点，左边看 PRD 文档改到哪版，右边看实际产品交付了什么</p></div></div>
+      <div class="sec-side"><i data-ic="info"></i>v0.4+ 是 PRD v0.4 的补充迭代，合并在 04 号原型；网页 v2.1 没有新 PRD</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="mx">
+        <thead><tr><th class="th-doc" style="width:11%">PRD 文档版本</th><th class="th-prod" style="width:15%">实际产品版本</th><th style="width:21%">触发 / 主题</th><th>核心变化</th><th style="width:12%">原型图</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.1</span></td><td class="v"><span class="mxreal none">未实现</span></td>
+            <td class="q">「先写出一个 prd 需求文档，先不要做」</td>
+            <td>梳理 <b>8 项能力</b>、数据边界、需求补全（一次性集中反问）、输出规范（信息两区）、交互流程。<b>只写文档，无实际产品。</b></td>
+            <td><div class="mx-proto"><button data-open="prd01">看原图</button><a href="screens/01-prd-v0.1.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.2</span></td><td class="v"><span class="mxreal none">未实现</span></td>
+            <td class="q">「天气比较冷时可以说注意添衣保暖…新增语音模块」</td>
+            <td>新增 <b>贴心提醒</b>触发规则与话术（1–3 条、具体可执行）；新增 <b>语音模块</b>（输出方式可选、要点摘要、停 / 重播、降级）。<b>仍只写文档。</b></td>
+            <td><div class="mx-proto"><button data-open="prd02">看原图</button><a href="screens/02-prd-v0.2.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.3</span></td><td class="v"><span class="mxreal">Skill 首发</span></td>
+            <td class="q">「你是一名专业的产品经理…所有需求全收」</td>
+            <td>PM 评审全收：定 <b>Skill 形态</b>；「查询成功」标准（来源 + 查询时间）；<b>三区输出</b>；假设显式化；查询失败降级；预算反向校验；行程可行性；<b>18 条验收用例</b>；<b>落地首个实际版本 Skill</b>。</td>
+            <td><div class="mx-proto"><button data-open="prd03">看原图</button><a href="screens/03-prd-v0.3-skill.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.4</span><span class="mxdoc">PRD v0.4+</span></td><td class="v"><span class="mxreal">Skill 迭代</span></td>
+            <td class="q">「一次性给这么多信息用户会很烦，一个模块一个模块给用户确认…也可以返回之前的某个模块修改」</td>
+            <td><b>模块化分步确认</b>（需求→天气→交通→住宿→行程→预算 / 清单，可回退）；车票 / 住宿 <b>2–3 个方案</b>；查询脚本化（weather.py / train12306.py）；语音后台播放 + <b>自动读法</b>；<b>v0.4+ 单项直答</b>。</td>
+            <td><div class="mx-proto"><button data-open="prd04">看原图</button><a href="screens/04-prd-v0.4-skill.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.5</span></td><td class="v"><span class="mxreal">Skill 迭代</span><span class="mxreal" style="margin-top:4px">网页 v1 上线</span></td>
+            <td class="q">「查询完天气后可以给我几条建议，如带的衣服」</td>
+            <td>天气模块与单项查询必附 <b>2–4 条穿衣 / 携带建议</b>（按气温 / 温差 / 降水 / 风分档）；Skill 同步迭代；<b>首次上线网页 v1</b>（单页聊天 + 语音 + 历史，端口 8765）。</td>
+            <td><div class="mx-proto"><button data-open="prd05">看原图</button><a href="screens/05-prd-v0.5-web-v1.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.6</span></td><td class="v"><span class="mxreal">Skill 迭代</span><span class="mxreal" style="margin-top:4px">网页 v1 更新</span></td>
+            <td class="q">「交通方案给的时候可以按照早中晚启程时间排一下序」</td>
+            <td>车票按出发时间 <b>早班 06–11:59 / 午间 12–17:59 / 晚间 18:00 后</b> 分组；去返程同一套规则；每时段 1 个候选，无合适写「暂无」；不坐夜车过滤跨夜车；Skill 与网页 v1 同步更新。</td>
+            <td><div class="mx-proto"><button data-open="prd06">看原图</button><a href="screens/06-prd-v0.6-web-v1.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc">PRD v0.7</span></td><td class="v"><span class="mxreal">网页 v2 上线</span></td>
+            <td class="q">「左栏放聊天和分天行程卡，右栏放地图，顶部加上步骤条…候选卡片和局部替换」</td>
+            <td><b>双栏工作台</b>（左：对话 / 分天行程卡；右：SVG 地图）；<b>6 步可点击回退步骤条</b>；候选卡片；景点「替换」只改当天；<b>SSE 状态气泡 + 骨架屏</b>；行程卡含三餐 / 景点 / 交通耗时 / 住宿 / 雨天备选；ui 块结构化机制。</td>
+            <td><div class="mx-proto"><button data-open="prd07">07 主版面</button><button data-open="webv2a">07b 细节</button><a href="screens/07-prd-v0.7-web-v2.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+          <tr>
+            <td class="v"><span class="mxdoc unchanged">PRD v0.7 · 未变</span></td><td class="v"><span class="mxreal">网页 v2.1 实测修复</span></td>
+            <td class="q">「返程也要这种卡片选择方式」「地图不能放大」「没有确认键怎么进入预算 / 清单」…</td>
+            <td><b>只改网页，不新增 PRD 版本</b>：<b>双方向卡片必出</b>（提示词强制 + 后端缺块补全轮 + 前端兜底按钮）；<b>地图缩放 / 平移 / 双指 / 标记恒定大小 / 点位推开 ≥ 30px / 标签避让</b>；<b>下一步确认条</b>；路线 2px；全部修复并实测通过。</td>
+            <td><div class="mx-proto"><button data-open="web21">08 主版面</button><button data-open="web21b">08b 细节</button><a href="screens/08-web-v2.1.html" target="_blank">HTML ↗</a></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= system ================= -->
+  <section class="blk" id="system">
+    <div class="sec-head">
+      <div class="l"><span class="sec-no">04</span><div><h2>设计系统：11 张图为什么像「一套产品」</h2><p class="sub">两条版本线的徽章体系 + 统一的色彩、字体、版式与组件语言；所有原型板都是可重渲染的 HTML</p></div></div>
+      <div class="sec-side"><i data-ic="sliders"></i>1600 × 1120 画板 · 2× 导出 3200 × 2240</div>
+    </div>
+    <div class="sys-grid">
+      <div class="scard">
+        <h4><span class="sic"><i data-ic="droplet"></i></span>色彩 · 一个品牌色 + 一个行动色</h4>
+        <p class="sd">青绿代表可信与 PRD 文档版本，琥珀代表当前步骤 / 推荐 / 实际产品版本，紫色只用于 D3 返程与少量强调。</p>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0F7B72"></i><span>品牌青绿<code>#0F7B72</code></span></div>
+          <div class="sw"><i style="background:#0A3A36"></i><span>深青（头部）<code>#0A3A36</code></span></div>
+          <div class="sw"><i style="background:#12A094"></i><span>亮青（渐变）<code>#12A094</code></span></div>
+          <div class="sw"><i style="background:#F59E0B"></i><span>琥珀（当前 / 实际版本）<code>#F59E0B</code></span></div>
+          <div class="sw"><i style="background:#D97706"></i><span>深琥珀（文字）<code>#D97706</code></span></div>
+          <div class="sw"><i style="background:#6D4AE0"></i><span>紫（D3 / 点缀）<code>#6D4AE0</code></span></div>
+          <div class="sw"><i style="background:#EDF4F1"></i><span>雾绿背景<code>#EDF4F1</code></span></div>
+          <div class="sw"><i style="background:#132B29"></i><span>墨色正文<code>#132B29</code></span></div>
+          <div class="sw"><i style="background:#FFF8EC"></i><span>暖纸（原话 / 提示）<code>#FFF8EC</code></span></div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h4><span class="sic"><i data-ic="file"></i></span>字体 · 中文用思源黑体，数字用 Bahnschrift</h4>
+        <p class="sd">中文标题 900 字重、正文 500–700；车次、时刻、价格、时间轴全部走 Bahnschrift，数字对齐更利落。</p>
+        <div class="type-demo">双栏工作台 <small>G835 · 10:01 · ¥428</small></div>
+        <div class="type-row"><span class="tl">标题 H1</span><span class="tr">Noto Sans SC 900 · 35px（版面标题）</span></div>
+        <div class="type-row"><span class="tl">卡片标题</span><span class="tr">Noto Sans SC 800 · 12–19px</span></div>
+        <div class="type-row"><span class="tl">正文 / 说明</span><span class="tr">Noto Sans SC 500–600 · 10.5–14px</span></div>
+        <div class="type-row"><span class="tl">数字 / 车次 / 价格</span><span class="tr">Bahnschrift 600–700 · tabular</span></div>
+        <div class="type-row"><span class="tl">图标</span><span class="tr">自绘线性 SVG · 24 视窗 · 1.8px 描边</span></div>
+      </div>
+
+      <div class="scard">
+        <h4><span class="sic"><i data-ic="layers"></i></span>徽章体系 · 一眼分清文档版本与产品版本</h4>
+        <p class="sd">这是这次改版的重点：青绿描边 = PRD 文档版本；琥珀实心 = 实际交付的产品版本；灰色虚线 = 仅文档未实现。</p>
+        <div class="tok-list">
+          <div class="tok"><span class="docbox"></span><span><span class="pver" style="font-size:11.5px;padding:1px 7px">PRD v0.5</span>　<b>PRD 文档版本</b>：需求文档迭代到哪一版，只代表「文档」</span></div>
+          <div class="tok"><span class="prodbox"></span><span><span class="pprod" style="font-size:11px;padding:1px 7px">网页 v1 上线</span>　<b>实际产品版本</b>：Skill 规则包 / 网页 v1 / v2 / v2.1，用户真正能用</span></div>
+          <div class="tok"><span class="dot" style="background:#B8CBC7"></span><span><span class="pprod none" style="font-size:11px;padding:1px 7px">未实现 · 仅文档</span>　<b>只有 PRD、没有产品</b>：PRD v0.1–v0.2</span></div>
+          <div class="tok"><span class="dot" style="background:#0F7B72"></span><span><b>一页多标</b>：当 PRD 迭代与产品交付同时发生（如 PRD v0.5 同时更新 Skill、上线网页 v1），两个徽章并排展示</span></div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h4><span class="sic"><i data-ic="check-circle"></i></span>状态色 · 同一种含义永远同一个颜色</h4>
+        <p class="sd">步骤条、卡片、地图、行程卡共用一套状态语义，换版本不换语言。</p>
+        <div class="tok-list">
+          <div class="tok"><span class="dot" style="background:#0F7B72"></span><span><b>已完成 / 已选 / 推荐选中</b>：青绿实心 ✓、绿色高亮描边</span></div>
+          <div class="tok"><span class="dot" style="background:#F59E0B"></span><span><b>当前步骤 / ⭐推荐 / 待确认</b>：琥珀渐变 + 浅琥珀外圈</span></div>
+          <div class="tok"><span class="dot" style="background:#93A8A4"></span><span><b>待办 / 不可用 / 暂无</b>：灰绿文字 + 虚线或斜纹底</span></div>
+          <div class="tok"><span class="dot" style="background:#DC4C4C"></span><span><b>需要核验 / 边界提醒</b>：柔和珊瑚底 + 深红文字（不用刺眼纯红）</span></div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h4><span class="sic"><i data-ic="map"></i></span>地图 · 示意但要「像真的」</h4>
+        <p class="sd">SVG 经纬度投影自绘西安城区：明城墙、护城河、路网、公园与曲江水面；点位与路线由 JS 按真实经纬度计算。</p>
+        <div class="tok-list">
+          <div class="tok"><span class="dot" style="background:#0F7B72"></span><span><b>D1 抵达日</b> 青绿 · <b>D2 博物馆日</b> 琥珀 · <b>D3 返程日</b> 紫色；住宿点用白底床图标区分</span></div>
+          <div class="tok"><span class="dot" style="background:#D97706"></span><span><b>防拥挤</b>：相近点位迭代推开（主图 44px / 细节图 52px，产品规则 ≥ 30px）</span></div>
+          <div class="tok"><span class="dot" style="background:#6D4AE0"></span><span><b>标签避让</b>：右侧 / 左侧 / 上 / 下 / 四角 8 个候选位，按越界与碰撞评分择优</span></div>
+          <div class="tok"><span class="dot" style="background:#35504D"></span><span><b>版本差异</b>：网页 v2 路线 3.4px 且无缩放按钮；网页 v2.1 路线 2px + 右上角 ＋ / − / ⟲ + 缩放视图</span></div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h4><span class="sic"><i data-ic="folder"></i></span>文件 · 可浏览、可重渲染</h4>
+        <p class="sd">原型板是真实 HTML 页面，文件名同时标出 PRD 版本与实际产品（细节板）；修改后用脚本一键重导出。</p>
+        <div class="files"><b>travel-planner-prototypes/</b>
+├─ <b>index.html</b>        <i># 本图册</i>
+├─ <b>README.md</b>         <i># 两条版本线 + 矩阵</i>
+├─ <b>render.py</b>         <i># Edge / Chrome 无头截图</i>
+├─ assets/            <i># CSS + 图标 + 地图</i>
+├─ screens/           <i># 11 个 HTML 原型板</i>
+│   01–06  PRD v0.1–v0.6 主版面
+│   07/08  网页 v2 / 网页 v2.1 主版面
+│   07b/08b 两张细节放大
+└─ png/               <i># 11 张 2× 高清图</i></div>
+        <pre class="code" style="margin-top:10px"><i># 全部重渲染（2× → 3200×2240）</i>
+<b>python render.py</b>
+<i># 只渲染文件名含 07 的版面</i>
+<b>python render.py --only 07</b></code></pre>
+      </div>
+    </div>
+
+    <div class="note-box" style="margin-top:18px">
+      <i data-ic="alert"></i>
+      <div><b>版本与数据说明：</b>需求文档有 <b>PRD v0.1–v0.7</b>；实际产品有 <b>Skill 规则包</b>（无独立版本号，PRD v0.3 首发，随 v0.4 / v0.4+ / v0.5 / v0.6 迭代）与 <b>网页 v1 / 网页 v2 / 网页 v2.1</b>。PRD v0.1–v0.2 只写文档、未实现；PRD v0.5 上线网页 v1；PRD v0.7 上线网页 v2；<b>网页 v2.1 是产品修复版，PRD 仍为 v0.7</b>。案例统一为「武汉 → 西安 · 2027 元旦 · 3 天 2 人 · 总预算 2000 元 · 美食 · 不坐夜车」；天气样本与 G835 / T310 车次取自项目实测记录，<b>其余车次、票价、余票、房价、行程与坐标为原型示意数据，不构成任何预订依据</b>。</div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft">
+  <div class="wrap ft-in">
+    <span>旅游规划小助手 · 版本原型图册 · <b>PRD 文档 v0.1 → v0.7 ｜ 实际产品 Skill → 网页 v2.1</b> · 2026-12-24</span>
+    <span>8 张主版面 + 2 张细节 + 1 张总览 = <b>11 张</b> · 点击任意图片可放大</span>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="查看原型大图">
+  <button class="lb-x" id="lbClose" aria-label="关闭"><i data-ic="x"></i></button>
+  <button class="lb-nav prev" id="lbPrev" aria-label="上一张"><i data-ic="chevron-left"></i></button>
+  <button class="lb-nav next" id="lbNext" aria-label="下一张"><i data-ic="chevron-right"></i></button>
+  <div class="lb-stage">
+    <div class="lb-imgwrap"><img id="lbImg" src="" alt=""></div>
+    <div class="lb-bar">
+      <div class="lb-cap"><div class="t" id="lbTitle"></div><div class="s" id="lbSub"></div></div>
+      <span class="lb-count" id="lbCount"></span>
+      <div class="lb-actions">
+        <a id="lbHtml" href="#" target="_blank"><i data-ic="arrow-up-right"></i>打开独立原型页</a>
+        <a id="lbDown" href="#" download><i data-ic="download"></i>下载 PNG</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/icons.js"></script>
+<script>
+(function(){
+  hydrateIcons();
+  const figs = Array.from(document.querySelectorAll('[data-lb]'));
+  const keys = figs.map(f => f.getAttribute('data-key'));
+  const lb = document.getElementById('lb');
+  const img = document.getElementById('lbImg');
+  const elT = document.getElementById('lbTitle');
+  const elS = document.getElementById('lbSub');
+  const elC = document.getElementById('lbCount');
+  const elH = document.getElementById('lbHtml');
+  const elD = document.getElementById('lbDown');
+  let cur = 0;
+
+  function show(i){
+    cur = (i + figs.length) % figs.length;
+    const f = figs[cur];
+    img.src = f.getAttribute('data-src');
+    img.alt = f.getAttribute('data-title') || '';
+    elT.textContent = f.getAttribute('data-title') || '';
+    elS.textContent = f.getAttribute('data-sub') || '';
+    elC.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(figs.length).padStart(2, '0');
+    elH.href = f.getAttribute('data-href') || '#';
+    elD.href = f.getAttribute('data-src');
+  }
+  function openKey(key){
+    const idx = keys.indexOf(key);
+    if (idx >= 0) open(idx);
+  }
+  function open(i){
+    show(i);
+    lb.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function close(){
+    lb.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+
+  figs.forEach((f, i) => { f.addEventListener('click', () => open(i)); });
+  document.querySelectorAll('[data-open]').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); openKey(btn.getAttribute('data-open')); });
+  });
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('on')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

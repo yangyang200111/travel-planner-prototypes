@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PRD v0.2 · 贴心提醒 + 语音模块（仅文档）— 旅游规划小助手原型</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<style>
+  .two-col{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 452px;gap:20px}
+  .chat-grow{flex:1;min-height:0}
+  .chat-grow .chat-body{justify-content:center;gap:13px}
+
+  /* weather card */
+  .wx-card{border-radius:15px;border:1px solid #CDE2EA;background:linear-gradient(118deg,#E9F5FC 0%,#F1FAF8 52%,#FFF8EB 100%);padding:13px 15px 11px;position:relative;overflow:hidden}
+  .wx-card::after{content:"";position:absolute;right:-34px;top:-48px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.3),rgba(251,191,36,0) 68%)}
+  .wx-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:1}
+  .wx-loc{font-size:15.5px;font-weight:900;color:var(--teal-950);display:inline-flex;align-items:center;gap:5px}
+  .wx-loc .ic{width:15px;height:15px;color:var(--teal-600)}
+  .wx-date{font-size:12.5px;font-weight:600;color:var(--ink3)}
+  .wx-top .tag{margin-left:auto}
+  .wx-main{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+  .wx-art{width:78px;height:70px;flex:none;position:relative}
+  .wx-art .sun{position:absolute;right:6px;top:4px;width:46px;height:46px;color:#F59E0B}
+  .wx-art .cloud{position:absolute;left:2px;bottom:4px;width:62px;height:48px;color:#fff;filter:drop-shadow(0 4px 8px rgba(14,116,144,.22));fill:#F8FDFF;stroke:#A9D3E2;stroke-width:1.4}
+  .wx-temp{font-family:var(--num);font-size:37px;font-weight:700;color:var(--teal-950);line-height:1;letter-spacing:.01em;white-space:nowrap}
+  .wx-temp small{font-family:var(--font);font-size:13px;font-weight:700;color:var(--ink3);margin-left:4px;letter-spacing:0}
+  .wx-cond{display:flex;flex-direction:column;gap:4px;padding-left:14px;margin-left:auto;border-left:1px dashed #C5DDE3}
+  .wx-cond .c1{font-size:13.5px;font-weight:800;color:var(--teal-900)}
+  .wx-meta{display:flex;gap:6px;margin-top:9px;position:relative;z-index:1}
+  .wx-meta .m{flex:1;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.78);border:1px solid #D9E8E8;border-radius:9px;padding:5px 8px;font-size:11.8px;font-weight:600;color:var(--ink2);white-space:nowrap}
+  .wx-meta .m .ic{width:13px;height:13px;color:var(--teal-600)}
+  .wx-meta .m b{color:var(--teal-900);font-weight:800}
+  .src-line{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3);margin-top:7px;line-height:1.4}
+  .src-line .ic{width:12px;height:12px;color:var(--teal-500)}
+
+  /* warm tip */
+  .warm-tip{display:flex;gap:10px;align-items:flex-start;margin-top:10px;background:linear-gradient(110deg,#FFF9EE,#FFF3DF);border:1px solid #F5D9AC;border-radius:13px;padding:10px 12px;position:relative;overflow:hidden}
+  .warm-tip .heart{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 14px -8px rgba(217,119,6,.6)}
+  .warm-tip .heart .ic{width:16px;height:16px;fill:rgba(255,255,255,.22)}
+  .warm-tip .wt{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#B45309;margin-bottom:1px}
+  .warm-tip .wtext{font-size:13.6px;font-weight:600;line-height:1.58;color:#7A4307}
+
+  /* voice player */
+  .voice-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .voice-row .vl{font-size:11.5px;font-weight:700;color:var(--ink3);white-space:nowrap;display:flex;align-items:center;gap:4px}
+  .voice-row .vl .ic{width:12px;height:12px;color:var(--teal-600)}
+  .seek{flex:1;height:4px;border-radius:99px;background:#E3ECEA;position:relative;overflow:hidden}
+  .seek::before{content:"";position:absolute;left:0;top:0;bottom:0;width:34%;background:linear-gradient(90deg,#0F7B72,#3BBFAB);border-radius:99px}
+  .seek::after{content:"";position:absolute;left:34%;top:-2px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #0F7B72;box-sizing:border-box;margin-left:-4px}
+  .voice-player{display:flex;align-items:center;gap:10px;margin-top:9px;background:linear-gradient(115deg,#0A3A36,#0C4D47 45%,#0F625B);border-radius:13px;padding:9px 10px 9px 11px;color:#fff;box-shadow:0 14px 24px -16px rgba(10,58,54,.65)}
+  .vp-play{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#FBBF24,#F59E0B);color:#3B2500;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 12px -5px rgba(245,158,11,.7)}
+  .vp-play .ic{width:14px;height:14px}
+  .vp-wave{display:flex;align-items:center;gap:2.5px;height:22px;flex:none}
+  .vp-wave i{display:block;width:2.5px;border-radius:99px;background:#FCD34D;opacity:.9}
+  .vp-info{flex:1;min-width:0;line-height:1.35}
+  .vp-info .t1{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vp-info .t2{font-size:10.5px;color:rgba(255,255,255,.68);margin-top:1px;white-space:nowrap}
+  .vp-btn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;flex:none}
+  .vp-btn.stop{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff}
+  .vp-btn.replay{background:#FBBF24;color:#3B2500}
+  .vp-btn .ic{width:11px;height:11px}
+
+  /* rail */
+  .rail{gap:10px}
+  .rail .rcard{padding:13px 16px;border-radius:16px}
+  .trig-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .trig{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:9px;background:var(--teal-50);border:1px solid #CDE9E3;color:var(--teal-800);white-space:nowrap}
+  .trig .ic{width:13px;height:13px}
+  .trig.hot{background:var(--amber-50);border-color:#F3DAB0;color:var(--amber-700)}
+  .say-list{display:flex;flex-direction:column;gap:7px}
+  .say{display:flex;gap:8px;align-items:flex-start;font-size:12.3px;line-height:1.52}
+  .say .cond{flex:none;font-size:11.5px;font-weight:800;color:#B45309;background:#FEF0D8;border-radius:6px;padding:1px 7px;margin-top:1px;white-space:nowrap}
+  .say .line{color:var(--ink2);font-weight:600}
+  .voice-rules{display:flex;flex-direction:column;gap:8px}
+  .vr{display:flex;gap:9px;align-items:flex-start}
+  .vr .vrn{width:22px;height:22px;border-radius:7px;background:var(--teal-50);border:1px solid #C9E8E2;color:var(--teal-700);font-family:var(--num);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .vr h5{margin:0 0 1px;font-size:12.8px;font-weight:800;color:var(--teal-900)}
+  .vr p{margin:0;font-size:11.8px;line-height:1.52;color:var(--ink3)}
+  .mini-note{display:flex;gap:7px;align-items:flex-start;background:rgba(255,255,255,.7);border:1px dashed #D6E6E2;border-radius:10px;padding:8px 10px;font-size:11.8px;line-height:1.55;color:var(--ink3);margin-top:10px}
+  .mini-note .ic{width:13px;height:13px;color:var(--teal-600);margin-top:2px}
+  .mini-note b{color:var(--teal-800);font-weight:800}
+</style>
+</head>
+<body class="board">
+<div class="plate">
+  <header class="p-head">
+    <div class="p-title">
+      <div class="p-kicker">
+        <span class="ver-badge doc">PRD v0.2</span>
+        <span class="ver-badge none">仅文档 · 未实现</span>
+        <span class="stage-pill">定义期 · 温度与声音</span>
+        <span class="sep"></span><span class="idx">迭代 02 / 09</span>
+      </div>
+      <h1>不只报天气，<span class="thin">更要提醒你添衣</span></h1>
+      <p class="p-sub">在数据之后补一句「像朋友说的话」，并新增语音模块——文字还是语音，由用户自己选</p>
+    </div>
+    <div class="quote-card long">
+      <div class="q-mark">“</div>
+      <div class="q-label"><i data-ic="heart"></i>触发原话</div>
+      <div class="q-text">「天气比较冷时可以说注意添衣保暖…新增语音模块，能自己选择文字或语音输出」</div>
+      <div class="q-from">→ 新增「贴心提醒」触发规则与话术；新增语音模块（输出方式 / 播报 / 播放控制 / 降级）</div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <div class="two-col">
+      <!-- chat window -->
+      <section class="win chat-grow">
+        <div class="sk-head">
+          <span class="logo"><i data-ic="send"></i></span>
+          <div class="brand-txt">
+            <span class="bt">旅游规划小助手</span>
+            <span class="bs">Claude Code · Skill 对话</span>
+          </div>
+          <span class="pill">PRD v0.2 增补 · 仍为文档</span>
+          <span class="sp"></span>
+          <span class="ghost"><i data-ic="volume"></i>语音输出：按需点播</span>
+        </div>
+
+        <div class="chat-body">
+          <div class="time-tag">今天 14:59</div>
+
+          <div class="msg user">
+            <div class="bubble">西安 1 月 1 日天气怎么样？用语音说给我听～</div>
+          </div>
+
+          <div class="msg">
+            <span class="avatar"><i data-ic="sparkles"></i></span>
+            <div class="bubble" style="flex:1;max-width:930px">
+              <!-- weather data -->
+              <div class="wx-card">
+                <div class="wx-top">
+                  <span class="wx-loc"><i data-ic="map-pin"></i>西安</span>
+                  <span class="wx-date">2027-01-01 · 周五（元旦）</span>
+                  <span class="tag amber"><i data-ic="clock"></i>远期参考 · 出行前 3 天再查一次</span>
+                </div>
+                <div class="wx-main">
+                  <div class="wx-art">
+                    <svg class="ic sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.4" fill="#FDE68A" stroke="#F59E0B"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="#F59E0B"/></svg>
+                    <svg class="ic cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 1 1 1.4-9.8A6 6 0 0 1 20 11.5 4 4 0 0 1 17.5 19z"/></svg>
+                  </div>
+                  <div class="wx-temp">-2℃ <span style="color:#A9BDB9;font-weight:400">~</span> 7℃<small>最低 / 最高</small></div>
+                  <div class="wx-cond">
+                    <span class="c1">晴间少云 · 适合逛城墙</span>
+                    <span class="small muted">昼夜温差约 9℃，早晚体感寒冷</span>
+                  </div>
+                </div>
+                <div class="wx-meta">
+                  <span class="m"><i data-ic="droplet"></i>降水概率 <b>0%</b></span>
+                  <span class="m"><i data-ic="wind"></i>风速 <b>10.7 km/h</b></span>
+                  <span class="m"><i data-ic="thermometer"></i>体感 <b>寒冷</b></span>
+                </div>
+              </div>
+
+              <!-- warm tip -->
+              <div class="warm-tip">
+                <span class="heart"><i data-ic="heart"></i></span>
+                <div>
+                  <div class="wt">贴心提醒</div>
+                  <div class="wtext">元旦这天西安挺冷的，早晚只有 -2℃ 还刮点小风——记得多穿一件、围巾手套也带上，注意添衣保暖哦～</div>
+                </div>
+              </div>
+
+              <!-- voice control -->
+              <div class="voice-row">
+                <span class="vl"><i data-ic="sliders"></i>输出方式：文字 + 语音</span>
+                <div class="seek"></div>
+                <span class="small muted">内容与文字一致</span>
+              </div>
+              <div class="voice-player">
+                <span class="vp-play"><i data-ic="pause"></i></span>
+                <div class="vp-wave">
+                  <i style="height:7px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:11px"></i><i style="height:17px"></i><i style="height:8px"></i><i style="height:19px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:15px"></i><i style="height:9px"></i>
+                </div>
+                <div class="vp-info">
+                  <div class="t1">正在播报 · 要点摘要</div>
+                  <div class="t2">00:12 / 00:36 ·「西安 1 月 1 日，晴间少云，零下 2 度到 7 度…」</div>
+                </div>
+                <span class="vp-btn stop"><i data-ic="stop"></i>停止</span>
+                <span class="vp-btn replay"><i data-ic="replay"></i>重播</span>
+              </div>
+
+              <div class="src-line" style="margin-top:9px"><i data-ic="shield"></i>来源 Open-Meteo · 查询于 2026-12-24 14:59 · 示例数据，以官方实时发布为准</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <span class="ph">继续问：那我要带什么衣服？ / 帮我规划 3 天行程…</span>
+            <span class="mic"><i data-ic="mic"></i></span>
+            <span class="send"><i data-ic="send"></i>发送</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- rail -->
+      <aside class="rail">
+        <div class="rcard">
+          <div class="rcard-h"><span class="ric"><i data-ic="heart"></i></span>贴心提醒 · 何时触发 <small>常见触发</small></div>
+          <div class="trig-grid">
+            <span class="trig hot"><i data-ic="thermometer"></i>气温偏低</span>
+            <span class="trig hot"><i data-ic="wind"></i>明显降温</span>
+            <span class="trig hot"><i data-ic="sun"></i>昼夜温差大</span>
+            <span class="trig"><i data-ic="umbrella"></i>可能雨雪</span>
+            <span class="trig"><i data-ic="wind"></i>大风</span>
+            <span class="trig"><i data-ic="sun"></i>高温暴晒</span>
+            <span class="trig"><i data-ic="users"></i>节假日人多</span>
+            <span class="trig"><i data-ic="train"></i>早班 / 夜车疲劳</span>
+          </div>
+          <div class="rcard-note">数据之后补一句亲切、具体、可执行的提醒；一次只挑 <b>1–3 条最相关</b>的，不啰嗦、不制造焦虑。</div>
+        </div>
+
+        <div class="rcard amber">
+          <div class="rcard-h"><span class="ric"><i data-ic="message"></i></span>怎么说才贴心 <small>数据 + 行动</small></div>
+          <div class="say-list">
+            <div class="say"><span class="cond">天冷</span><span class="line">「最低 2℃ 还刮风，记得多穿一件、注意添衣保暖哦～」</span></div>
+            <div class="say"><span class="cond">下雨</span><span class="line">「明天有小雨，出门记得带伞，路面湿滑慢点走。」</span></div>
+            <div class="say"><span class="cond">温差大</span><span class="line">「早晚温差 10℃，洋葱式穿衣最稳妥。」</span></div>
+            <div class="say"><span class="cond">暴晒</span><span class="line">「中午紫外线强，记得防晒、多喝水。」</span></div>
+          </div>
+        </div>
+
+        <div class="rcard">
+          <div class="rcard-h"><span class="ric"><i data-ic="volume"></i></span>语音模块 · PRD v0.2 新增</div>
+          <div class="voice-rules">
+            <div class="vr"><span class="vrn">1</span><div><h5>输出方式由用户选</h5><p>文字（默认）/ 语音 / 文字 + 语音；直接说「用语音说给我听」即可切换</p></div></div>
+            <div class="vr"><span class="vrn">2</span><div><h5>长内容先播要点摘要</h5><p>完整方案默认播 1 分钟以内摘要（约 230–260 字），再问「要听完整版吗」</p></div></div>
+            <div class="vr"><span class="vrn">3</span><div><h5>能停、能重播、可降级</h5><p>支持停止 / 重播 / 下一段；TTS 失败或无音频设备时自动降级文字并说明原因</p></div></div>
+          </div>
+          <div class="mini-note"><i data-ic="info"></i><div><b>默认文字为主、语音按需点播</b>——避免在公共场合外放的尴尬；播报时文字同步显示，方便看细节。</div></div>
+        </div>
+
+        <div class="rcard" style="padding:11px 15px;display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.8)">
+          <span class="ric" style="width:26px;height:26px;border-radius:8px;background:#FEF0D8;border:1px solid #F4D8A8;color:#B45309;display:inline-flex;align-items:center;justify-content:center;flex:none"><i data-ic="alert" style="width:14px;height:14px"></i></span>
+          <div style="font-size:12px;line-height:1.55;color:var(--ink3)"><b style="color:#7A4307;font-weight:800">预警边界：</b>遇到暴雨、寒潮、高温等<b style="color:#7A4307;font-weight:800">官方预警</b>，直接引用预警内容并建议调整行程，不能只叮嘱带伞。</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="logic-strip">
+      <span class="logic-label"><i data-ic="route"></i>设计逻辑</span>
+      <div class="logic-flow">
+        <span class="logic-step"><b>1</b><em>真实天气数据</em>气温 / 降水 / 风</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>2</b><em>触发提醒条件</em>冷 / 雨 / 温差 / 风</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>3</b><em>补 1–3 条贴心提醒</em>具体、可执行</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>4</b><em>可选语音播报</em>摘要 · 可停 / 可重播</span>
+      </div>
+      <div class="logic-tail">核心转变：<b>冷冰冰的数据 → 有温度的陪伴</b></div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <span>旅游规划小助手 · 版本原型 <b>PRD v0.2 · 贴心提醒 + 语音模块（仅文档，未实现）</b> · 2026-12-24</span>
+    <span>原型 02 / 08 · 示例数据非实时</span>
+  </footer>
+</div>
+<script src="../assets/icons.js"></script>
+</body>
+</html>

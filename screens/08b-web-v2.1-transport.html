@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>网页 v2.1 · 细节 B：双方向卡片必出 + 地图防拥挤 — 旅游规划小助手原型</title>
+<link rel="stylesheet" href="../assets/proto.css">
+<link rel="stylesheet" href="../assets/v2.css">
+<style>
+  .quote-card{width:598px}
+  .quote-card.long .q-text{font-size:13px;line-height:1.52}
+  .v2-chat{justify-content:flex-end;padding:8px 10px 7px;gap:7px}
+  .v2-chat .msg.user .bubble{font-size:12px;padding:7px 11px}
+
+  .rtag{display:inline-flex;align-items:center;gap:3px;font-size:10.4px;font-weight:800;color:#fff;padding:1.5px 8px;border-radius:6px;white-space:nowrap}
+  .rtag.go{background:linear-gradient(135deg,#0F7B72,#12A094)}
+  .rtag.back{background:linear-gradient(135deg,#C2600B,#F09A1E)}
+  .rtag .ic{width:10px;height:10px}
+  .leg-line{display:flex;align-items:center;gap:5px;margin:6px 0 4px}
+  .leg-line .cd{font-size:11.2px;font-weight:800;color:var(--teal-900);white-space:nowrap}
+  .leg-line .cr{font-size:10.6px;font-weight:600;color:var(--ink3);white-space:nowrap}
+  .leg-line .tag{margin-left:auto;font-size:9.6px;padding:1px 6px}
+
+  .cand{padding:6px 7px 6px}
+  .cand .cslot span{font-family:var(--num);font-weight:600;color:var(--muted);font-size:9.4px;margin-left:2px}
+  .cand .ctno .cprice{font-size:12.4px}
+  .cand .croute{font-size:10.6px}
+  .cand .cdur{font-size:9.8px;color:var(--ink3);font-weight:600;margin-top:1px;white-space:nowrap}
+  .cand .cpick{margin-top:5px}
+  .cand .reason{font-size:9.6px;color:var(--teal-700);font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cand.main .reason{color:#9A4A06}
+  .cand.picked .reason{color:var(--teal-700)}
+  .cand.empty .et{display:flex;align-items:center;gap:4px;font-size:10.8px;font-weight:800;color:var(--ink3)}
+  .cand.empty .et .ic{width:13px;height:13px;color:#7C8FA0}
+  .cand.empty .ep{font-size:9.5px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:2px}
+
+  .fallback-demo{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .fallback-demo .fbl{flex:none;font-size:9.2px;font-weight:800;color:#9A4A06;background:#FDEBC8;border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .fallback-demo .fbh{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px dashed #EFCF9B;background:#FFFAF2;color:#9A4A06;border-radius:8px;padding:4px 6px;font-size:10px;font-weight:700;white-space:nowrap}
+  .fallback-demo .fbh .ic{width:10px;height:10px}
+
+  .sel-summary{display:flex;align-items:center;gap:7px;margin-top:7px;background:linear-gradient(90deg,#EFFAF7,#F6FCFA);border:1px solid #C3E5DD;border-radius:9px;padding:5px 8px;font-size:10.6px;font-weight:700;color:var(--teal-800)}
+  .sel-summary .ic{width:13px;height:13px;color:#0F8077;flex:none}
+  .sel-summary b{font-weight:800;color:var(--teal-950)}
+  .sel-summary .tot{margin-left:auto;font-family:var(--num);font-size:11.6px;font-weight:700;color:var(--teal-900);white-space:nowrap}
+  .sel-summary .tot small{font-family:var(--font);font-size:9.4px;color:var(--ink3);font-weight:600}
+
+  .v2-nextbar .nh .ic{color:#0F8077}
+  .map-ctl{top:10px;right:10px}
+  .chat-statusline{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10.4px;font-weight:700;color:var(--teal-700)}
+  .chat-statusline .ic{width:12px;height:12px;color:#0F8077}
+</style>
+</head>
+<body class="board">
+<div class="plate">
+  <header class="p-head">
+    <div class="p-title">
+      <div class="p-kicker">
+        <span class="ver-badge doc unchanged">PRD v0.7 · 未变</span>
+        <span class="ver-badge prod">网页 v2.1 · 细节 B</span>
+        <span class="stage-pill">实测修复 · 交通确认 + 地图防拥挤</span>
+        <span class="sep"></span><span class="idx">细节 2 / 2</span>
+      </div>
+      <h1>去程、返程卡片都要在 <span class="thin">· 地图放大也不挤</span></h1>
+      <p class="p-sub">双方向 ui 块三层保障（提示词强制 / 后端补全轮 / 前端兜底按钮）· 选中高亮 · 缩放后点位自动散开 + 标签避让 + 路线 2px</p>
+    </div>
+    <div class="quote-card long">
+      <div class="q-mark">“</div>
+      <div class="q-label"><i data-ic="message"></i>触发原话（实测反馈）</div>
+      <div class="q-text">「返程也要这种卡片选择方式」「地图不能放大以及缩放」「放大要把挤在一块的路程散开」「线可以不用这么粗的」</div>
+      <div class="q-from">→ 配套 PRD v0.7 · 实际版本：网页 v2.1；本页特写 ③ 交通步骤已选好去 / 返程，等待进入 ④ 住宿</div>
+    </div>
+  </header>
+
+  <main class="p-main">
+    <section class="win v2win">
+      <div class="chrome">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="navic"><i data-ic="chevron-left"></i><i data-ic="chevron-right"></i><i data-ic="refresh"></i></span>
+        <span class="urlpill"><i data-ic="lock"></i>127.0.0.1:8766 · 旅游规划小助手 · 网页 v2.1</span>
+        <span class="side"><i data-ic="globe"></i>本地预览</span>
+      </div>
+
+      <div class="v2-head">
+        <span class="logo"><i data-ic="send"></i></span>
+        <span class="bt">旅游规划小助手</span>
+        <span class="ver">网页 v2.1 · 双栏工作台</span>
+        <span class="sp"></span>
+        <span class="switch"><span>语音输出</span><span class="track"></span></span>
+        <span class="hbtn"><i data-ic="plus"></i>新对话</span>
+      </div>
+
+      <!-- 6-step stepper: 3 active -->
+      <div class="v2-stepper">
+        <span class="vstep done"><span class="sn"><i data-ic="check"></i></span>需求<span class="sd">已完成</span></span>
+        <span class="vstep done"><span class="sn"><i data-ic="check"></i></span>天气<span class="sd">已确认</span></span>
+        <span class="vstep active"><span class="sn">3</span>交通<span class="sd">已选好 · 待确认</span></span>
+        <span class="vstep todo"><span class="sn">4</span>住宿<span class="sd">下一步</span></span>
+        <span class="vstep todo"><span class="sn">5</span>行程<span class="sd">待安排</span></span>
+        <span class="vstep todo"><span class="sn">6</span>预算 / 清单<span class="sd">待生成</span></span>
+      </div>
+
+      <div class="v2-ws">
+        <!-- ============ left: chat with candidate cards ============ -->
+        <section class="v2-left">
+          <div class="v2-tabs">
+            <span class="v2-tab active"><i data-ic="message"></i>对话</span>
+            <span class="v2-tab"><i data-ic="calendar"></i>行程卡 <span class="badge">待生成</span></span>
+          </div>
+
+          <div class="v2-chat">
+            <div class="msg user"><div class="bubble">天气 OK，继续看交通～（武汉往返西安，1 月 1 日去、1 月 3 日回，2 人，不坐夜车）</div></div>
+            <div class="msg">
+              <span class="avatar"><i data-ic="sparkles"></i></span>
+              <div class="bubble" style="flex:1;max-width:100%">
+                <div class="chat-statusline"><i data-ic="check-circle"></i>已拿到 12306 实时结果：去程 / 返程各 3 个候选，已按早 / 中 / 晚分组并过滤跨夜车</div>
+              </div>
+            </div>
+
+            <div class="msg">
+              <span class="avatar"><i data-ic="sparkles"></i></span>
+              <div class="bubble" style="flex:1;max-width:100%">
+                <div class="cand-head"><span class="ct">③ 交通方案 · 去程 + 返程都在这里</span><span class="tag teal"><i data-ic="zap"></i>12306 实时</span><span class="tag amber"><i data-ic="clock"></i>早 / 中 / 晚分组</span></div>
+
+                <!-- outbound -->
+                <div class="leg-line"><span class="rtag go"><i data-ic="train"></i>去程</span><span class="cd">2027-01-01 周五</span><span class="cr">汉口 / 武汉 → 西安</span><span class="tag green"><i data-ic="check-circle"></i>已选 1 个</span></div>
+                <div class="cand-grid">
+                  <div class="cand main picked">
+                    <span class="selmark"><i data-ic="check"></i></span>
+                    <div class="cslot"><i data-ic="sun"></i>早班<span>06:00–11:59</span></div>
+                    <div class="ctno">G835<span class="cprice">¥428</span></div>
+                    <div class="croute">汉口 10:01 → 西安东 12:59</div>
+                    <div class="cdur">2h58m · 二等余票 5 张</div>
+                    <div class="reason">上午出发，午后到还能逛半天</div>
+                    <div class="cpick sel"><i data-ic="check"></i> 已选这班</div>
+                  </div>
+                  <div class="cand">
+                    <div class="cslot"><i data-ic="sun"></i>午间<span>12:00–17:59</span></div>
+                    <div class="ctno">G857<span class="cprice">¥398</span></div>
+                    <div class="croute">汉口 13:10 → 西安北 17:05</div>
+                    <div class="cdur">3h55m · 二等余票 充足</div>
+                    <div class="reason">票价更低，不用早起</div>
+                    <div class="cpick ghost">选这班</div>
+                  </div>
+                  <div class="cand">
+                    <div class="cslot"><i data-ic="compass"></i>晚间<span>18:00 后</span></div>
+                    <div class="ctno">G861<span class="cprice">¥428</span></div>
+                    <div class="croute">汉口 18:25 → 西安北 22:10</div>
+                    <div class="cdur">3h45m · 二等余票 9 张</div>
+                    <div class="reason">当晚到、不跨夜</div>
+                    <div class="cpick ghost">选这班</div>
+                  </div>
+                </div>
+
+                <!-- return -->
+                <div class="leg-line"><span class="rtag back"><i data-ic="train"></i>返程</span><span class="cd">2027-01-03 周日</span><span class="cr">西安 → 汉口 / 武汉</span><span class="tag green"><i data-ic="check-circle"></i>已选 1 个</span></div>
+                <div class="cand-grid">
+                  <div class="cand">
+                    <div class="cslot"><i data-ic="sun"></i>早班<span>06:00–11:59</span></div>
+                    <div class="ctno">G834<span class="cprice">¥428</span></div>
+                    <div class="croute">西安北 08:05 → 汉口 11:25</div>
+                    <div class="cdur">3h20m · 二等余票 8 张</div>
+                    <div class="reason">早去早回，下午还能歇一歇</div>
+                    <div class="cpick ghost">选这班</div>
+                  </div>
+                  <div class="cand main picked">
+                    <span class="selmark"><i data-ic="check"></i></span>
+                    <div class="cslot"><i data-ic="sun"></i>午间<span>12:00–17:59</span></div>
+                    <div class="ctno">T310<span class="cprice">¥415</span></div>
+                    <div class="croute">西安北 12:09 → 汉口 16:19</div>
+                    <div class="cdur">4h10m · 二等余票 有</div>
+                    <div class="reason">睡到自然醒，票价更低</div>
+                    <div class="cpick sel"><i data-ic="check"></i> 已选这班</div>
+                  </div>
+                  <div class="cand empty">
+                    <div class="cslot" style="color:var(--ink3)"><i data-ic="compass"></i>晚间<span>18:00 后</span></div>
+                    <div class="et"><i data-ic="info"></i>暂无合适车次</div>
+                    <div class="ep">已按「不坐夜车」过滤跨夜车次，不硬凑候选</div>
+                  </div>
+                </div>
+
+                <div class="fallback-demo">
+                  <span class="fbl">兜底态</span>
+                  <span class="fbh"><i data-ic="alert"></i>⚠️ 返程方案没显示成卡片？点这里让 AI 补发（仅缺卡片时出现）</span>
+                </div>
+
+                <div class="sel-summary">
+                  <i data-ic="check-circle"></i><span>已选：去 <b>G835</b> · 返 <b>T310</b></span>
+                  <span class="tot">¥1,686 <small>/ 2 人往返</small></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v2-nextbar">
+            <span class="nh"><i data-ic="check-circle"></i>车票选好了，下一步：住宿方案（2–3 个区域 + 档位 + 参考价位）</span>
+            <span class="nbtn">下一步：住宿方案 <i data-ic="arrow-right"></i></span>
+          </div>
+
+          <div class="v2-comp">
+            <div class="cin"><span class="ph">想换一班直接说：去程换 G857 / 回到天气…</span><span class="send"><i data-ic="send"></i>发送</span></div>
+          </div>
+        </section>
+
+        <!-- ============ right: zoomed, de-cluttered map ============ -->
+        <section class="v2-right">
+          <div class="v2-maphead">
+            <span class="mt"><i data-ic="map"></i>行程地图</span>
+            <span class="note">放大 1.45× · 点位自动散开 · 标签避让</span>
+            <span class="v2-chips">
+              <span class="dchip">全部</span><span class="dchip d1">D1</span><span class="dchip d2 on">D2</span><span class="dchip d3">D3</span>
+            </span>
+          </div>
+          <div class="v2-maparea" id="map21b">
+            <div class="map-legend">
+              <div class="lg"><i style="background:#0F7B72"></i>D1 抵达日</div>
+              <div class="lg"><i style="background:#D97706"></i>D2 博物馆日</div>
+              <div class="lg"><i style="background:#6D4AE0"></i>D3 返程日</div>
+              <div class="lg"><span class="bd"><i data-ic="bed" style="width:9px;height:9px"></i></span>住宿 · 钟楼</div>
+            </div>
+            <div class="map-ctl">
+              <span class="mc"><i data-ic="plus"></i></span>
+              <span class="mc"><i data-ic="minus"></i></span>
+              <span class="mc"><i data-ic="crosshair"></i></span>
+            </div>
+          </div>
+          <div class="v2-mapfoot">
+            <span>当前视图：D2 博物馆日 · 只看当天路线与点位</span>
+            <span><b>路线 2px</b> · 相近点位自动推开 ≥ 30px · 标签避让</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div class="logic-strip">
+      <span class="logic-label"><i data-ic="route"></i>修复逻辑</span>
+      <div class="logic-flow">
+        <span class="logic-step"><b>1</b><em>卡片必出</em>提示词强制双方向 → 后端缺块自动补全轮 → 前端兜底按钮</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>2</b><em>地图可用</em>滚轮 / 拖动 / 双指 / ＋－⟲ · 标记恒定屏幕大小</span><span class="logic-arrow">→</span>
+        <span class="logic-step"><b>3</b><em>防拥挤</em>近点推开 · 标签放不下先暂隐，放大后再出现</span>
+      </div>
+      <div class="logic-tail">实测结果：<b>全部修复并通过</b></div>
+    </div>
+  </main>
+
+  <footer class="p-footer">
+    <span>旅游规划小助手 · 版本原型 <b>PRD v0.7（未变）/ 网页 v2.1 · 细节 B：双方向卡片 + 地图防拥挤</b> · 2026-12-24</span>
+    <span>细节 2 / 2 · 原型 08b / 08 · 示例数据非实时</span>
+  </footer>
+</div>
+<script src="../assets/icons.js"></script>
+<script src="../assets/map.js"></script>
+<script>
+  hydrateIcons();
+  renderTripMap(document.getElementById('map21b'), {
+    zoom: 1.45, cx: 108.952, cy: 34.2375, routeW: 2, minDist: 52, labels: true, filter: 2, compassY: 146
+  });
+</script>
+</body>
+</html>
